@@ -105,7 +105,7 @@ const packages = [
 <style>
   .event-specs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1px;
     background: var(--line);
     border: 1px solid var(--line);
@@ -141,7 +141,15 @@ const packages = [
     margin-top: 24px;
   }
   @media (max-width: 700px) {
+    .event-specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .event-catering {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .event-specs {
       grid-template-columns: 1fr;
     }
   }

@@ -11,9 +11,8 @@ const { items, title = 'Preguntas frecuentes sobre espacios y reservas.' } = Ast
 <section class="faq-section section wrap">
   <div>
     <h2>{title}</h2>
-    <p>
-      Y si te queda alguna duda,
-      <br />
+    <p class="faq-contact">
+      <span>Y si te queda alguna duda,</span>
       <a class="text-link" href="/contacto">
         hablamos directamente <Icon />
       </a>
@@ -41,3 +40,15 @@ const { items, title = 'Preguntas frecuentes sobre espacios y reservas.' } = Ast
     ))}
   </div>
 </section>
+
+<style>
+  .faq-contact {
+    display: grid;
+    justify-items: start;
+    gap: 5px;
+  }
+  .faq-contact .text-link {
+    gap: 10px;
+    padding-bottom: 3px;
+  }
+</style>

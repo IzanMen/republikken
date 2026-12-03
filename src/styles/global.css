@@ -2063,6 +2063,9 @@ input[type='range'] {
 .passes-page .page-intro > p {
   max-width: 700px;
 }
+.passes-page .page-intro > .actions + p {
+  margin-top: 16px;
+}
 .pass-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
