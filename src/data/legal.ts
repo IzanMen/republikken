@@ -1,6 +1,8 @@
 // Textos legales facilitados por Fran (noviembre de 2026).
 // Cada página guarda su contenido como HTML que se pinta dentro de `.prose`.
 
+import { bookingTermsPath } from './config';
+
 const email = '<a href="mailto:contacto@republikkenmao.com">contacto@republikkenmao.com</a>';
 const updated = '<p class="legal-updated">Última actualización: noviembre de 2026</p>';
 
@@ -21,7 +23,7 @@ ${updated}
 <h2>2. Objeto y condiciones de uso</h2>
 <p>Este sitio web informa sobre los espacios de Republikken Maó y permite consultar su disponibilidad, reservarlos y pedir presupuesto. Al usarlo, aceptas este aviso legal.</p>
 <p>Te comprometes a hacer un uso adecuado del sitio y a no utilizarlo para actividades ilícitas, para dañar sus sistemas o para introducir virus o código malicioso.</p>
-<p>Las reservas se realizan a través de la plataforma Cobot y se rigen por las condiciones de reserva y cancelación que se muestran antes de confirmar el pago.</p>
+<p>Las reservas se realizan a través de la plataforma Cobot. Consulta las <a href="${bookingTermsPath}">condiciones de reserva y cancelación</a> antes de confirmar el pago.</p>
 
 <h2>3. Precios</h2>
 <p>Los precios publicados no incluyen IVA, salvo que se indique lo contrario. El importe total con impuestos se muestra en la plataforma de reservas antes de confirmar. Republikken C.B. puede actualizar los precios en cualquier momento; el precio aplicable es el vigente al confirmar la reserva.</p>
@@ -128,6 +130,7 @@ ${updated}
   <li><strong>Cobot:</strong> plataforma de reservas, pagos y facturación de los espacios. Los pagos se procesan a través de Stripe; Republikken no accede a los datos completos de tu tarjeta.</li>
   <li><strong>MBM Consulting Group, S.L.:</strong> gestión contable, fiscal y de facturación.</li>
   <li><strong>Proveedores de alojamiento web y de correo electrónico:</strong> almacenan la web y gestionan nuestro correo.</li>
+  <li><strong>Google (Gmail):</strong> canaliza los avisos de presupuesto que envías por correo desde el formulario.</li>
   <li><strong>WhatsApp (Meta):</strong> cuando eliges contactarnos o enviar tu solicitud por WhatsApp.</li>
   <li><strong>Umami Analytics:</strong> medición agregada del uso de la web, sin cookies y solo si la aceptas.</li>
 </ul>

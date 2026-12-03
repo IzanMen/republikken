@@ -1,0 +1,203 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  bookingTermsPath,
+  eventCapacity,
+  fitnessCapacity,
+  privateEvents,
+  site,
+  whatsapp,
+} from '../data/config';
+
+const title = 'Condiciones de reserva y cancelación';
+---
+
+<Layout
+  title={`${title} | Republikken Maó`}
+  description="Consulta los plazos para cambiar o cancelar tu reserva, la confirmación y el pago, y las condiciones de uso de los espacios de Republikken Maó."
+  breadcrumbs={[{ name: title, url: bookingTermsPath }]}
+>
+  <article class="wrap">
+    <div class="page-intro">
+      <h1>{title}</h1>
+    </div>
+    <div class="prose legal-prose">
+      <p class="legal-updated">Última actualización: noviembre de 2026</p>
+      <p>
+        Estas condiciones se aplican a todas las reservas de espacios de Republikken Maó en nuestras
+        sedes de Maó. El titular es {site.legal.owner}, NIF {site.legal.taxId}, con domicilio en{' '}
+        {site.address}, {site.postalCode} Maó (Illes Balears). Al confirmar una reserva, aceptas
+        estas condiciones.
+      </p>
+
+      <h2>Reserva y pago</h2>
+      <ul>
+        <li>
+          Las reservas se hacen por la web, a través de nuestra plataforma de reservas (Cobot).
+        </li>
+        <li>
+          Los precios publicados no incluyen IVA (21 %). Antes de pagar verás el importe total con
+          IVA.
+        </li>
+        <li>
+          El pago se hace por adelantado, con tarjeta, al reservar. La reserva queda confirmada
+          cuando recibes el correo de confirmación.
+        </li>
+        <li>
+          La factura se emite con los datos que indiques al reservar. Si la necesitas a nombre de
+          una empresa, indícalo en ese momento.
+        </li>
+        <li>
+          Para eventos con presupuesto a medida (catering, montaje u otros servicios), la fecha se
+          bloquea con una señal del 50 %. El resto se abona como máximo 48 horas antes del evento.
+        </li>
+      </ul>
+
+      <h2>Uso del espacio</h2>
+      <ul>
+        <li>{site.hours}.</li>
+        <li>
+          El tiempo reservado incluye el montaje y el desmontaje. Si necesitas más tiempo y el
+          espacio está libre, se cobrará cada fracción adicional de 30 minutos a la tarifa vigente.
+        </li>
+        <li>Si hay otra reserva a continuación, deberás dejar el espacio a la hora.</li>
+        <li>
+          Tras la reserva recibirás las instrucciones de acceso. Son personales: no las compartas
+          con personas ajenas a tu reserva.
+        </li>
+        <li>
+          Aforo máximo: sala de eventos, {eventCapacity.auditorium} personas en formato auditorio o{' '}
+          {eventCapacity.tables} con mesas. Sala de yoga, pilates y fitness, {fitnessCapacity}{' '}
+          personas.
+        </li>
+        <li>
+          Deja el espacio como lo encontraste: mobiliario y material en su sitio, residuos en su
+          contenedor, luces y climatización apagadas.
+        </li>
+        <li>
+          Ofrecemos catering propio. Si quieres usar un catering externo, consúltalo antes con
+          nosotros.
+        </li>
+        <li>
+          Eres responsable de los daños que tú o tus asistentes causéis en el espacio, el mobiliario
+          o el material.
+        </li>
+      </ul>
+
+      <h2>Actividades</h2>
+      <ul>
+        <li>
+          Nuestros espacios están pensados para actividad profesional, reuniones, formación,
+          eventos, encuentros privados y actividad física.
+        </li>
+        <li>{privateEvents}</li>
+        <li>
+          Eres responsable de contar con las titulaciones, permisos y seguros que exija tu
+          actividad. Republikken cuenta con un seguro de responsabilidad civil por el espacio, que
+          no cubre la actividad que organizas. Si organizas un evento con público, te recomendamos
+          tener tu propio seguro de responsabilidad civil.
+        </li>
+        <li>Si participan menores, su cuidado y supervisión corresponden al organizador.</li>
+        <li>
+          Si la actividad no corresponde con la reservada o incumple estas condiciones, podremos
+          interrumpir el uso del espacio, sin devolución de las horas no utilizadas.
+        </li>
+      </ul>
+
+      <h2 id="cambios-y-cancelaciones">Cambios y cancelaciones</h2>
+      <p>Los plazos se cuentan desde la hora de inicio de la reserva.</p>
+      <div class="legal-table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Espacio</th>
+              <th scope="col">Cancelación gratuita y cambio de fecha</th>
+              <th scope="col">Después del plazo o si no te presentas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Despacho privado</th>
+              <td>Hasta 12 horas antes</td>
+              <td>Sin devolución</td>
+            </tr>
+            <tr>
+              <th scope="row">Sala de yoga, pilates y fitness</th>
+              <td>Hasta 24 horas antes</td>
+              <td>Sin devolución</td>
+            </tr>
+            <tr>
+              <th scope="row">Sala de eventos</th>
+              <td>Hasta 2 días (48 horas) antes</td>
+              <td>Sin devolución</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>Los cambios de fecha u hora dentro del plazo están sujetos a disponibilidad.</li>
+        <li>
+          Si has contratado catering u otros servicios, los costes ya comprometidos con proveedores
+          no son reembolsables a partir de 72 horas antes del evento.
+        </li>
+        <li>
+          Pases y bonos: se usan dentro del plazo de validez indicado al comprarlos y no son
+          reembolsables.
+        </li>
+        <li>
+          Para cancelar o cambiar una reserva, usa la{' '}
+          <a href={site.cobot.general}>plataforma de reservas</a>, escribe a{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a> o contacta por{' '}
+          <a href={whatsapp('Hola, Fran. Quería cambiar o cancelar una reserva.')}>
+            WhatsApp al {site.phoneDisplay}
+          </a>
+          .
+        </li>
+      </ul>
+
+      <h2>Cancelación por parte de Republikken</h2>
+      <p>
+        Si por causas imputables a nosotros o por fuerza mayor no podemos ofrecerte el espacio
+        reservado, te avisaremos lo antes posible y podrás elegir entre la devolución íntegra del
+        importe o un cambio de fecha.
+      </p>
+
+      <h2>Derecho de desistimiento</h2>
+      <p>
+        Al tratarse de la reserva de un espacio para una fecha y una hora concretas, no se aplica el
+        derecho de desistimiento de 14 días (art. 103.l del Real Decreto Legislativo 1/2007, Ley General
+        para la Defensa de los Consumidores y Usuarios). Los cambios y cancelaciones se rigen por el
+        apartado anterior.
+      </p>
+
+      <h2>Datos personales</h2>
+      <p>
+        Tratamos tus datos para gestionar la reserva, el pago y la facturación. Tienes toda la
+        información en nuestra <a href="/privacidad">Política de privacidad</a>.
+      </p>
+
+      <h2>Contacto y reclamaciones</h2>
+      <ul>
+        <li>
+          Teléfono y WhatsApp: <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>. Correo:{' '}
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </li>
+        <li>Tienes a tu disposición hojas de reclamación oficiales.</li>
+        <li>Estas condiciones se rigen por la legislación española.</li>
+      </ul>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .legal-table table {
+    min-width: 0;
+  }
+  @media (max-width: 550px) {
+    .legal-table th,
+    .legal-table td {
+      padding: 8px;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

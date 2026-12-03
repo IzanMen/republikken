@@ -27,7 +27,15 @@ const { items, title = 'Preguntas frecuentes sobre espacios y reservas.' } = Ast
           <Icon name="plus" />
         </summary>
         <div class="faq-answer">
-          <p>{item.answer}</p>
+          <p>
+            {item.answer}
+            {item.link && (
+              <>
+                {' '}
+                <a href={item.link.href}>{item.link.label}</a>.
+              </>
+            )}
+          </p>
         </div>
       </details>
     ))}

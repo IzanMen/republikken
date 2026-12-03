@@ -3,7 +3,15 @@ import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
-import { spaces, priceLabel, reserveUrl } from '../../data/config';
+import {
+  eventCapacity,
+  fitnessCapacity,
+  miranda,
+  site,
+  spaces,
+  priceLabel,
+  reserveLink,
+} from '../../data/config';
 import office from '../../assets/images/despacho-privado-mao.jpg';
 import event from '../../assets/images/evento-formacion-republikken-mao-anonimizado.png';
 import fitness from '../../assets/images/sala-yoga-fitness-republikken-mao.webp';
@@ -20,10 +28,6 @@ const spaceMedia = {
     src: fitness,
     alt: 'Sala de yoga, pilates y fitness de Republikken Maó con suelo de madera y espejos',
   },
-  miranda: {
-    src: office,
-    alt: 'Despacho privado amueblado de Republikken',
-  },
 };
 const schema = spaces.map((s) => ({
   '@type': 'Product',
@@ -35,7 +39,7 @@ const schema = spaces.map((s) => ({
     '@type': 'Offer',
     price: s.price,
     priceCurrency: 'EUR',
-    url: new URL(reserveUrl(s.id), Astro.site).href,
+    url: new URL(reserveLink(s.id).href, Astro.site).href,
     priceSpecification: {
       '@type': 'UnitPriceSpecification',
       price: s.price,
@@ -78,18 +82,19 @@ const schema = spaces.map((s) => ({
         </div>
         <div>
           <h2>{s.name}</h2>
+          <p>{site.address}, Maó</p>
           <p>{s.detail}</p>
           {s.id === 'eventos' && (
             <p>
-              85 m², sin luz natural y con iluminación cuidada. Hasta 70 personas en auditorio o 24
+              85 m², sin luz natural y con iluminación cuidada. Hasta {eventCapacity.auditorium}{' '}
+              personas en auditorio o {eventCapacity.tables}
               con mesas. Combinable con la sala contigua y un despacho, bajo presupuesto.
             </p>
           )}
           {s.id === 'fitness' && (
             <p>
               Para entrenamiento personal uno a uno y en privado, yoga, pilates suelo y movimiento
-              en grupos reducidos. Consulta el aforo y las cantidades de material según tu
-              actividad.
+              en grupos de hasta {fitnessCapacity} personas.
             </p>
           )}
           <ul>
@@ -102,7 +107,7 @@ const schema = spaces.map((s) => ({
           </ul>
           <p class="price-line">{priceLabel(s)}</p>
           <div class="actions">
-            <a href={reserveUrl(s.id)} class="button">
+            <a {...reserveLink(s.id)} class="button">
               Ver disponibilidad <Icon name="diagonal" />
             </a>
             <a href={s.slug} class="text-link">
@@ -112,6 +117,17 @@ const schema = spaces.map((s) => ({
         </div>
       </section>
     ))}
+    <section class="related-band" aria-labelledby="espacios-miranda">
+      <div>
+        <h2 id="espacios-miranda">{miranda.name}</h2>
+        <p>
+          {miranda.address}, Maó. {miranda.detail}
+        </p>
+      </div>
+      <a href={miranda.slug} class="text-link">
+        Conoce Plaza Miranda <Icon />
+      </a>
+    </section>
   </div>
   <CTA title="Reserva un despacho o sala por horas en Maó." />
 </Layout>

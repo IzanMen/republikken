@@ -25,9 +25,7 @@ La [calculadora de la página de profesionales](/profesionales) permite introduc
 
 ## Piensa en la experiencia de tus clientes
 
-Una dirección fácil de explicar, privacidad durante la conversación y una sala lista al llegar pueden ser más útiles que disponer de espacio todos los días. También conviene revisar el equipamiento y confirmar las condiciones de acceso y cancelación.
-
-Si tu actividad necesita autorización sanitaria, compruébalo antes de reservar: los espacios de Republikken no están habilitados para consultas clínicas, fisioterapia ni tratamientos con aparatología médica.
+Una dirección fácil de explicar, privacidad durante la conversación y una sala lista al llegar pueden ser más útiles que disponer de espacio todos los días. También conviene revisar el equipamiento y las [condiciones de reserva y cancelación](/condiciones-reserva-cancelacion).
 
 ## Si eres entrenador personal
 

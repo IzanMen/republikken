@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import sharp from 'sharp';
 import { landings } from '../../data/landings';
-import { SHOW_PLAZA_MIRANDA } from '../../data/config';
 const staticPages = [
   ['inicio', 'TU ESPACIO. A TU RITMO.'],
   ['espacios', 'HAZLO TUYO.'],
@@ -14,6 +13,9 @@ const staticPages = [
   ['preguntas-frecuentes', 'TODO, MÁS CLARO.'],
   ['guias', 'IDEAS QUE PIDEN ESPACIO.'],
   ['pases-bonos', 'PASES Y BONOS.'],
+  ['plaza-miranda', 'DESPACHOS EN PLAZA MIRANDA.'],
+  ['nuestra-historia', 'NUESTRA HISTORIA.'],
+  ['condiciones-reserva-cancelacion', 'CONDICIONES DE RESERVA Y CANCELACIÓN.'],
   ['profesionales-republikken', 'UNA COMUNIDAD PROFESIONAL.'],
   ['aviso-legal', 'AVISO LEGAL'],
   ['privacidad', 'PRIVACIDAD'],
@@ -26,7 +28,6 @@ export async function getStaticPaths() {
     ...staticPages,
     ...landings.map((l) => [l.slug, `${l.heading} ${l.accent}`]),
     ...guides.map((g) => [`guias-${g.id}`, g.data.title]),
-    ...(SHOW_PLAZA_MIRANDA ? [['espacios-plaza-miranda', 'TU DESPACHO JUNTO AL PUERTO.']] : []),
   ].map(([slug, title]) => ({ params: { slug }, props: { title } }));
 }
 const escape = (text: string) =>

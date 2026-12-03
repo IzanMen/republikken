@@ -7,23 +7,22 @@ import { site, whatsapp } from '../data/config';
 
 <Layout
   title="Pases diarios y bonos de coworking en Maó | Republikken"
-  description="Pase diario y bonos de 5 días o por horas en Maó, disponibles de junio a finales de septiembre. Consulta opciones y disponibilidad."
+  description="Pase diario y bonos de 5 días o por horas en Maó. Consulta las opciones, condiciones y disponibilidad en Cobot."
   breadcrumbs={[{ name: 'Pases y bonos', url: '/pases-bonos' }]}
 >
   <div class="wrap passes-page">
     <div class="page-intro">
-      <span class="eyebrow">De junio a finales de septiembre</span>
       <h1>Pases y bonos para trabajar en Maó.</h1>
       <p>
-        En temporada de verano ofrecemos pase diario y bonos de 5 días o por horas. Las condiciones
-        definitivas se mostrarán en Cobot antes de contratar.
+        Consulta en Cobot si hay pases diarios o bonos de 5 días o por horas y revisa sus
+        condiciones antes de contratar.
       </p>
       <div class="actions">
         <a class="button" href={site.cobot.passes} target="_blank" rel="noopener noreferrer">
           Ver pases y bonos en Cobot <Icon name="diagonal" />
         </a>
         <a
-          class="text-link"
+          class="button button-outline"
           href={whatsapp(
             'Hola, Fran. Quería consultar disponibilidad de un pase o bono de coworking.',
           )}
@@ -31,9 +30,10 @@ import { site, whatsapp } from '../data/config';
           rel="noopener noreferrer"
           data-track="whatsapp_click"
         >
-          Consultar un hueco <Icon name="chat" />
+          Consultar disponibilidad <Icon name="chat" />
         </a>
       </div>
+      <p>¿No ves bonos disponibles? Consúltanos por WhatsApp.</p>
     </div>
     <section class="pass-grid" aria-label="Modalidades de pases y bonos">
       <article>
@@ -52,13 +52,6 @@ import { site, whatsapp } from '../data/config';
         <p>Una opción flexible para utilizar solo las horas que necesites.</p>
       </article>
     </section>
-    <aside class="season-note">
-      <h2>¿Vienes fuera de temporada?</h2>
-      <p>
-        De octubre a mayo no ofrecemos estos pases de forma regular. Aun así, puedes enviarnos una
-        consulta y comprobaremos si podemos ofrecerte algún hueco.
-      </p>
-    </aside>
   </div>
   <CTA
     title="Consulta si tenemos un hueco para ti."

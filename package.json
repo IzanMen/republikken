@@ -10,7 +10,8 @@
     "check": "astro check",
     "verify": "node scripts/verify.mjs",
     "audit": "node scripts/audit.mjs",
-    "test": "node scripts/interactions.mjs",
+    "test": "node --test scripts/forms.test.mjs && node scripts/interactions.mjs",
+    "authorize:gmail": "node --env-file-if-exists=.env server/authorize-gmail.mjs",
     "format": "prettier --write src scripts astro.config.mjs"
   },
   "dependencies": {
@@ -18,6 +19,8 @@
     "@fontsource/poppins": "latest",
     "@fontsource/syncopate": "latest",
     "astro": "7.4.12",
+    "google-auth-library": "^11.3.4",
+    "nodemailer": "^10.6.3",
     "sharp": "latest",
     "zod": "latest"
   },

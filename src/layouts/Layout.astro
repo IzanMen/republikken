@@ -4,7 +4,7 @@ import { withPrices } from '../data/copy';
 import { rates } from '../data/rates';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site, type FAQItem } from '../data/config';
+import { miranda, openingHours, site, type FAQItem } from '../data/config';
 import poppinsFont from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
 import syncopateFont from '@fontsource/syncopate/files/syncopate-latin-700-normal.woff2?url';
 interface Props {
@@ -31,6 +31,15 @@ const og = new URL(
   base,
 ).href;
 const root = new URL('/', base).href;
+const organization = { '@id': `${root}#organization` };
+const regionalAddress = {
+  '@type': 'PostalAddress',
+  addressLocality: site.city,
+  addressRegion: 'Illes Balears',
+  addressCountry: 'ES',
+};
+const hours = [{ '@type': 'OpeningHoursSpecification', ...openingHours }];
+const mirandaUrl = new URL(miranda.slug, base).href;
 const ld = [
   {
     '@type': 'Organization',
@@ -39,6 +48,7 @@ const ld = [
     url: root,
     logo: new URL('/brand/logo.svg', base).href,
     sameAs: [site.instagram],
+    location: [{ '@id': `${root}#business` }, { '@id': `${mirandaUrl}#business` }],
   },
   {
     '@type': 'LocalBusiness',
@@ -49,24 +59,26 @@ const ld = [
     telephone: site.phone,
     email: site.email,
     priceRange: `${Math.min(...Object.values(rates))} €–${Math.max(...Object.values(rates))} € / hora + IVA`,
+    parentOrganization: organization,
     address: {
-      '@type': 'PostalAddress',
+      ...regionalAddress,
       streetAddress: site.address,
-      addressLocality: site.city,
       postalCode: site.postalCode,
-      addressRegion: 'Illes Balears',
-      addressCountry: 'ES',
     },
     geo: { '@type': 'GeoCoordinates', ...site.geo },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        opens: '08:00',
-        closes: '22:00',
-      },
-    ],
+    openingHoursSpecification: hours,
     sameAs: [site.instagram],
+  },
+  {
+    '@type': 'LocalBusiness',
+    '@id': `${mirandaUrl}#business`,
+    name: 'Republikken Maó · Plaza Miranda',
+    url: mirandaUrl,
+    parentOrganization: organization,
+    telephone: site.phone,
+    email: site.email,
+    address: { ...regionalAddress, streetAddress: miranda.address },
+    openingHoursSpecification: hours,
   },
   {
     '@type': 'WebSite',
@@ -96,7 +108,10 @@ const ld = [
           mainEntity: faqs.map((f) => ({
             '@type': 'Question',
             name: f.question,
-            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: f.link ? `${f.answer} ${f.link.label}.` : f.answer,
+            },
           })),
         },
       ]

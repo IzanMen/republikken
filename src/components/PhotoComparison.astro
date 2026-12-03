@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  caption: string;
+  before: ImageMetadata;
+  after: ImageMetadata;
+}
+
+const { caption, before, after } = Astro.props;
+---
+
+<figure data-photo-comparison>
+  <div class="comparison-images">
+    {[
+      { src: before, label: 'Antes' },
+      { src: after, label: 'Después' },
+    ].map(({ src, label }) => (
+      <div>
+        <Image
+          src={src}
+          alt={`${caption}. ${label} de la reforma.`}
+          width={720}
+          height={490}
+          widths={[380, 640, 960]}
+          sizes="(max-width: 700px) 90vw, 45vw"
+          format="webp"
+          quality={80}
+          loading="lazy"
+        />
+        <span aria-hidden="true">{label}</span>
+      </div>
+    ))}
+  </div>
+  <div class="comparison-control" hidden>
+    <span aria-hidden="true">Antes</span>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      aria-label={`Comparar el antes y el después: ${caption}`}
+    />
+    <span aria-hidden="true">Después</span>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  for (const comparison of document.querySelectorAll<HTMLElement>('[data-photo-comparison]')) {
+    const control = comparison.querySelector<HTMLElement>('.comparison-control')!;
+    const slider = control.querySelector('input')!;
+    const update = () => {
+      comparison.style.setProperty('--after', `${slider.value}%`);
+      slider.setAttribute('aria-valuetext', `${slider.value}% de la foto después de la reforma`);
+    };
+    comparison.classList.add('comparison-active');
+    control.hidden = false;
+    slider.addEventListener('input', update);
+    update();
+  }
+</script>
+
+<style>
+  figure {
+    min-width: 0;
+    margin: 0;
+  }
+  .comparison-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .comparison-images > div {
+    position: relative;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.47;
+    object-fit: cover;
+  }
+  .comparison-images span {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    padding: 4px 8px;
+    color: #fff;
+    background: var(--olive-dark, #3b3618);
+    font-size: 14px;
+  }
+  .comparison-active .comparison-images {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison-active .comparison-images > div {
+    grid-area: 1 / 1;
+  }
+  .comparison-active .comparison-images > div + div {
+    clip-path: inset(0 0 0 calc(100% - var(--after)));
+  }
+  .comparison-active .comparison-images > div + div span {
+    right: 10px;
+    left: auto;
+  }
+  .comparison-control:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 0;
+    font-size: 14px;
+  }
+  input {
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    accent-color: var(--olive);
+  }
+  figcaption {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

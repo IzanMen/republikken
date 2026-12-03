@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import { cobotBooking, miranda, site, whatsapp } from '../data/config';
+
+const booking = cobotBooking(miranda.id, miranda.name);
+---
+
+<Layout
+  title="Despachos en Plaza Miranda, Maó | Republikken"
+  description="Descubre la segunda sede de Republikken en Plaza Miranda, 14, Maó. Consulta los despachos privados, precios y disponibilidad en Cobot."
+  breadcrumbs={[
+    { name: 'Los espacios', url: '/espacios' },
+    { name: 'Plaza Miranda', url: miranda.slug },
+  ]}
+>
+  <div class="wrap">
+    <div class="page-intro">
+      <h1>Despachos privados en Plaza Miranda.</h1>
+      <p>{miranda.detail} Los detalles de cada despacho y las tarifas se consultan en Cobot.</p>
+      <div class="actions">
+        <a
+          class="button"
+          href={booking.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="reserve_click"
+          data-space={miranda.id}
+        >
+          Ver disponibilidad en Cobot <Icon name="diagonal" />
+        </a>
+        <a
+          class="text-link"
+          href={whatsapp(
+            'Hola, Fran. Quería consultar la disponibilidad de los despachos de Plaza Miranda.',
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="whatsapp_click"
+          data-space={miranda.id}
+        >
+          Consultar por WhatsApp <Icon name="chat" />
+        </a>
+      </div>
+      <p class="form-note">{booking.hint}</p>
+    </div>
+  </div>
+  <section class="location-section wrap">
+    <div>
+      <h2>Cómo llegar a Plaza Miranda.</h2>
+      <p class="address">{miranda.address}, Maó, Menorca</p>
+      <p>{site.hours}</p>
+      <a class="text-link" href={miranda.maps} target="_blank" rel="noopener noreferrer">
+        Abrir indicaciones en Google Maps <Icon name="diagonal" />
+      </a>
+    </div>
+    <div class="location-map">
+      <MapEmbed title="Ubicación de la sede de Plaza Miranda en Maó" query={miranda.mapQuery} />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .location-section {
+    margin-bottom: var(--space);
+  }
+</style>

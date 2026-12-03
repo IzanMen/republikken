@@ -2,9 +2,20 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import EditorialHero from '../components/EditorialHero.astro';
-import { spaces, site, priceLabel, whatsapp } from '../data/config';
+import {
+  bookingOptions,
+  bookingTermsPath,
+  cobotBooking,
+  miranda,
+  site,
+  whatsapp,
+} from '../data/config';
 import office from '../assets/images/despacho-privado-mao.jpg';
-const first = spaces[0];
+const options = bookingOptions.map((option) => ({
+  ...option,
+  booking: cobotBooking(option.id, option.name),
+}));
+const first = options[0];
 ---
 
 <Layout
@@ -27,7 +38,7 @@ const first = spaces[0];
     <div class="booking-layout" data-booking>
       <fieldset class="booking-options">
         <legend>¿Qué espacio necesitas?</legend>
-        {spaces.map((s, i) => (
+        {options.map((s, i) => (
           <label class="booking-option">
             <input
               type="radio"
@@ -35,14 +46,15 @@ const first = spaces[0];
               value={s.id}
               checked={i === 0}
               data-name={s.name}
-              data-price={priceLabel(s)}
-              data-cobot={site.cobot[s.id] || site.cobot.general}
-              data-direct={!!site.cobot[s.id]}
+              data-price={s.priceText}
+              data-address={s.address}
+              data-cobot={s.booking.href}
+              data-hint={s.booking.hint}
             />
             <span>
               <strong>{s.name}</strong>
               <small>
-                {s.metric} · {priceLabel(s)}
+                {s.address} · {s.metric} · {s.priceText}
               </small>
             </span>
           </label>
@@ -51,12 +63,12 @@ const first = spaces[0];
       <section class="booking-summary">
         <h2 data-booking-name>{first.name}</h2>
         <p class="booking-price" data-booking-price>
-          {priceLabel(first)}
+          {first.priceText}
         </p>
         <p>
-          Todo incluido.
+          <span data-booking-address>{first.address}</span>, Maó
           <br />
-          Lunes a sábado · 8:00–22:00
+          {site.hours}
         </p>
         <hr />
         <label class="booking-marketing">
@@ -71,15 +83,14 @@ const first = spaces[0];
           data-booking-link
           data-track="reserve_click"
           data-space={first.id}
-          href={site.cobot[first.id] || site.cobot.general}
+          href={first.booking.href}
           target="_blank"
           rel="noopener noreferrer"
         >
           Ver disponibilidad en Cobot <Icon name="diagonal" />
         </a>
         <p style="font-size:14px;margin-top:15px" data-booking-hint>
-          Se abre el calendario general de salas en otra pestaña. Selecciona allí el recurso; si no
-          aparece, consulta con Fran.
+          {first.booking.hint}
         </p>
         <a
           class="light-link"
@@ -93,13 +104,18 @@ const first = spaces[0];
         >
           Consultar a Fran por WhatsApp <Icon name="chat" />
         </a>
-        <p class="form-note legal-basic booking-legal">
-          <strong>Responsable:</strong> Republikken C.B. <strong>Finalidad:</strong> atender tu
-          solicitud y, si lo aceptas, enviarte novedades. <strong>Derechos:</strong> acceso,
-          rectificación, supresión y otros, en
-          <a href="mailto:contacto@republikkenmao.com">contacto@republikkenmao.com</a>. Más
-          información en la <a href="/privacidad">política de privacidad</a>.
-        </p>
+        <div class="legal-basic booking-legal">
+          <p>
+            Lee las <a href={bookingTermsPath}>condiciones de reserva y cancelación</a>.
+          </p>
+          <p>
+            <strong>Responsable:</strong> Republikken C.B. <strong>Finalidad:</strong> atender tu
+            solicitud y, si lo aceptas, enviarte novedades. <strong>Derechos:</strong> acceso,
+            rectificación, supresión y otros, en
+            <a href={`mailto:${site.email}`}>{site.email}</a>. Más información en la{' '}
+            <a href="/privacidad">política de privacidad</a>.
+          </p>
+        </div>
       </section>
     </div>
     <div class="related-band" style="margin-bottom:70px">
@@ -113,6 +129,9 @@ const first = spaces[0];
         También puedes{' '}
         <a href={site.cobot.general}>consultar directamente el calendario de salas</a> o llamar al{' '}
         {site.phoneDisplay}.
+      </p>
+      <p>
+        <a href={miranda.slug}>Consultar los despachos de Plaza Miranda</a>
       </p>
     </noscript>
   </div>

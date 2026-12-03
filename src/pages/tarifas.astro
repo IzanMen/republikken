@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import EditorialHero from '../components/EditorialHero.astro';
-import { spaces, reserveUrl, commonFAQ, whatsapp } from '../data/config';
+import { spaces, reserveLink, commonFAQ, whatsapp } from '../data/config';
 import common from '../assets/images/zonas-comunes-republikken.jpg';
 const faqs = commonFAQ.slice(0, 3);
 ---
@@ -28,29 +28,27 @@ const faqs = commonFAQ.slice(0, 3);
       </p>
     </EditorialHero>
     <div class="pricing-grid" data-track-prices>
-      {spaces
-        .filter((s) => s.site === 'mao')
-        .map((s, i) => (
-          <article class:list={['pricing-card', { featured: i === 0 }]}>
-            <h2>{s.name}</h2>
-            <span class="price-meta">{s.from ? 'Desde' : 'Tarifa por hora'}</span>
-            <p class="price-display">
-              {s.price} €<small>/h</small>
-            </p>
-            <p class="price-meta">+ IVA · Sin permanencia</p>
-            <ul>
-              {s.includes.map((item) => (
-                <li>
-                  <Icon name="check" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href={reserveUrl(s.id)} class="button">
-              Ver disponibilidad <Icon name="diagonal" />
-            </a>
-          </article>
-        ))}
+      {spaces.map((s, i) => (
+        <article class:list={['pricing-card', { featured: i === 0 }]}>
+          <h2>{s.name}</h2>
+          <span class="price-meta">{s.from ? 'Desde' : 'Tarifa por hora'}</span>
+          <p class="price-display">
+            {s.price} €<small>/h</small>
+          </p>
+          <p class="price-meta">+ IVA · Sin permanencia</p>
+          <ul>
+            {s.includes.map((item) => (
+              <li>
+                <Icon name="check" />
+                {item}
+              </li>
+            ))}
+          </ul>
+          <a {...reserveLink(s.id)} class="button">
+            Ver disponibilidad <Icon name="diagonal" />
+          </a>
+        </article>
+      ))}
     </div>
     <div class="pricing-note">
       <div>

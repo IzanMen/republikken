@@ -1,6 +1,6 @@
 # Republikken · Web de espacios por horas
 
-Proyecto Astro estático, en español, construido en este directorio. 20 páginas, fuentes locales, fotografías del negocio optimizadas, componentes reutilizables y JavaScript sin framework para interacciones puntuales.
+Proyecto Astro estático, en español, construido en este directorio. Fuentes locales, fotografías del negocio optimizadas, componentes reutilizables y JavaScript sin framework para interacciones puntuales.
 
 ## Arranque
 
@@ -16,7 +16,7 @@ Abre la URL que imprima Astro. El puerto habitual es `http://localhost:4321`; si
 ```bash
 npm run build       # tipos + producción en dist/
 npm run preview     # servir la compilación de producción
-npm run verify      # páginas, enlaces, SEO, JSON-LD y ausencia de sede oculta
+npm run verify      # páginas, enlaces, SEO, JSON-LD y redirecciones
 npm test            # interacciones con DOM y red simulados
 ```
 
@@ -28,12 +28,12 @@ Astro 7 puede dejar la vista previa en segundo plano. Usa `npx astro preview sta
 | --------------------------------------------------------------- | --------------------------------------------- |
 | Precios base por hora, sin IVA                                  | `src/data/rates.ts`                           |
 | Teléfono, dirección, horario, Cobot, analítica, sello, banderas | `src/data/config.ts`                          |
-| Descripción y equipamiento de espacios                          | `src/data/config.ts`, `allSpaces`             |
+| Descripción y equipamiento de espacios                          | `src/data/config.ts`, `spaces`                |
 | Copy principal de home                                          | `src/data/copy.ts`, `homeCopy`                |
 | Títulos, SEO, casos de uso y FAQ por público                    | `src/data/landings.ts`                        |
 | Preguntas frecuentes generales                                  | `src/data/config.ts`, `commonFAQ`             |
 | Artículos y metadatos                                           | `src/content/guias/*.md`                      |
-| Textos legales en borrador                                      | `src/data/legal.ts`                           |
+| Aviso legal, privacidad y cookies                               | `src/data/legal.ts`                           |
 | Contenido auxiliar de páginas y bloques                         | `src/pages/*.astro`, `src/components/*.astro` |
 | Colores, tipografía, medidas, movimiento, responsive            | `src/styles/global.css`                       |
 
@@ -45,42 +45,54 @@ Los esquemas Zod validan espacios, landings, FAQ, copy principal y guías. Las g
 
 - `/`: propuesta, tres accesos, espacios, proceso, comunidad, Fran, ubicación y FAQ.
 - `/profesionales`: despacho privado, casos de uso y calculadora.
-- `/reuniones-empresas`: misma sala de eventos, intención reuniones y juntas de 4–24 personas.
+- `/reuniones-empresas`: misma sala de eventos, hasta 24 personas con mesas o 70 en auditorio.
 - `/eventos-formaciones`: actos y formación para hasta 70 personas, presupuesto como CTA prioritario.
 - `/entrenadores-fitness`: sala de yoga, pilates y fitness; uso exclusivo, entrenamiento personal, material y clases recurrentes.
-- `/pases-bonos`: oferta estacional de junio a finales de septiembre y consulta fuera de temporada.
+- `/pases-bonos`: modalidades de pases y bonos, con disponibilidad en Cobot y consulta por WhatsApp.
+- `/plaza-miranda`: segunda sede y mapa.
+- `/nuestra-historia`: cronología y comparativas del archivo fotográfico.
+- `/condiciones-reserva-cancelacion`: condiciones y plazos de cambio o cancelación.
 - `/espacios`, `/tarifas`, `/como-funciona`, `/reservar`.
 - `/presupuesto`, `/contacto`, `/preguntas-frecuentes`.
 - `/guias` y tres guías informativas con enlaces comerciales.
-- `/aviso-legal`, `/privacidad`, `/cookies`: borradores `noindex` pendientes de completar.
+- `/aviso-legal`, `/privacidad`, `/cookies`: textos legales excluidos del sitemap.
 - `404.html`: página de error; configurar el hosting para usarla con estado HTTP 404.
 
 ## Conectar Cobot
 
-La URL pública de reservas es `https://republikken-mao.cobot.me/book`. La página de pases y bonos enlaza la portada pública de Cobot, donde se publica la oferta estacional.
+`site.cobot` contiene los enlaces públicos de despacho, sala de eventos y fitness. Los botones de reserva y disponibilidad de esos espacios abren su ficha en Cobot. En `/reservar` el visitante puede elegir el espacio antes de abrir Cobot. Los pases y bonos enlazan a la portada pública de Cobot. Para Plaza Miranda se usa el calendario general y se indica el recurso que debe buscar el visitante.
 
-1. En Cobot, habilita los recursos de reserva externa y comprueba tarifas, IVA, horarios, condiciones y pago.
-2. Copia la **URL real de cada recurso** a `site.cobot.despacho`, `.eventos` y `.fitness`.
-3. Compila de nuevo. El selector pasa a enlazar al recurso exacto automáticamente.
-4. Prueba manualmente un recorrido de disponibilidad y pago con el responsable del negocio.
+Cuando los nuevos despachos estén visibles, copia su enlace público en `site.cobot.miranda` y vuelve a compilar. En Cobot está en **Productos → Recursos → Editar**, tras marcar el recurso como público. Si publicas varios despachos con enlaces distintos, actualiza el selector para ofrecer cada recurso.
 
-Sin enlaces individuales, `/reservar` abre el calendario general en otra pestaña y explica que hay que elegir el recurso allí. WhatsApp sigue disponible. **La web no inventa disponibilidad, no confirma reservas ni simula pagos.** No se ha realizado ninguna compra ni reserva durante el desarrollo. El calendario público consultado no exponía recursos verificables: falta validar su configuración comercial.
-
-Se ha elegido enlace profundo en lugar de iframe: mantiene el consentimiento y las sesiones de pago en Cobot, evita depender de permisos de incrustación y no carga terceros antes de una acción del visitante.
+Revisa el horario, aforos y condiciones del calendario antes del lanzamiento. Las discrepancias detectadas están en [PENDIENTES.md](PENDIENTES.md).
 
 ## Presupuestos y formulario
 
-Por defecto, el formulario valida los campos y prepara un mensaje de WhatsApp. El visitante lo revisa y lo envía allí. La confirmación dice expresamente **«Todavía no se ha enviado»**. No hay datos almacenados en el navegador ni envíos automáticos.
+En `/presupuesto`, **Enviar por correo** hace un `POST /api/forms`. El servidor valida los datos y envía el aviso con Gmail. El destinatario predeterminado es `contacto@republikkenmao.com` y `Reply-To` contiene el correo del visitante. **Preparar WhatsApp** permite revisar y enviar el mensaje en esa aplicación.
 
-Para recibir solicitudes directamente, copia `.env.example` a `.env` y configura un endpoint compatible con FormData y respuesta HTTP JSON, por ejemplo Formspree:
+### Gmail sin configurar Google Cloud
 
-```dotenv
-PUBLIC_FORM_ENDPOINT=https://formspree.io/f/TU_ID_REAL
-```
+Activa la verificación en dos pasos de la cuenta remitente y genera una contraseña exclusiva para Republikken. Guárdala como `GMAIL_APP_PASSWORD` en el `.env` privado para pruebas locales, o como secreto de ejecución junto con `GMAIL_SENDER` en el alojamiento. Esta opción usa SMTP con STARTTLS por el puerto 587 y tiene prioridad cuando la contraseña está configurada. Reinicia el servidor local al cambiar el `.env`. [Contraseñas de aplicación de Google](https://support.google.com/accounts/answer/185833?hl=es)
 
-El frontend valida obligatorios, correo, fecha no pasada, días de apertura y aforos de 24/70, incluye honeypot `_gotcha`, timeout y estados de envío/error. Solo muestra éxito después de una respuesta HTTP satisfactoria. Si falla, conserva los valores y ofrece contacto directo.
+### Gmail con OAuth 2.0
 
-El proveedor debe validar también los campos en servidor, limitar frecuencia, gestionar spam y devolver un estado HTTP apropiado. Configura dominio autorizado, destinatario y retención de datos en el proveedor. Completa la política de privacidad y los contratos de tratamiento antes de habilitarlo. Las variables `PUBLIC_*` son públicas: **no contienen secretos**.
+1. En el proyecto de Google Cloud de Republikken, habilita la API de Gmail y crea un cliente OAuth de tipo **Aplicación de escritorio**. Descarga su JSON fuera del repositorio. Con un cliente de tipo web, registra `http://127.0.0.1:53682/oauth2callback` como URI de redirección.
+2. Indica el remitente en `GMAIL_SENDER` y la ruta del JSON en `GOOGLE_OAUTH_CLIENT_FILE`. Ejecuta el comando y autoriza la cuenta remitente en el navegador.
+
+   ```bash
+   GMAIL_SENDER=tu-cuenta@gmail.com \
+   GOOGLE_OAUTH_CLIENT_FILE=/ruta/al/cliente-oauth.json \
+   npm run authorize:gmail
+   ```
+
+3. El script comprueba la cuenta de Google y guarda las credenciales en `.env.gmail` con permisos privados. Si usas un alias, indica el correo de la cuenta que autoriza en `GMAIL_AUTH_ACCOUNT` y el alias habilitado en `GMAIL_SENDER`.
+4. Para producción, añade `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `GMAIL_SENDER` y, si necesitas otro destino, `FORM_RECIPIENT` como variables privadas de ejecución del alojamiento. Las funciones de Vercel y Netlify sirven `/api/forms`. En Netlify, estas variables necesitan el ámbito **Functions**.
+
+Con una aplicación OAuth externa en estado **Testing**, Google emite un refresh token de siete días para este permiso. Para un envío sostenido, configura la audiencia y el estado de publicación apropiados al proyecto. [Documentación de OAuth de Google](https://developers.google.com/identity/protocols/oauth2#expiration)
+
+`npm run dev` sirve el endpoint y lee `.env` y `.env.gmail` al arrancar. La vista previa estática de Astro sirve el contenido de `dist/`. En un alojamiento estático distinto, proporciona `/api/forms` en un backend de Node. `PUBLIC_FORM_ENDPOINT` permite seguir usando un proveedor alternativo que acepte `FormData`.
+
+El formulario conserva los datos y muestra correo manual y WhatsApp como alternativas si falla el envío. El endpoint limita el tamaño de la solicitud, valida campos y aforos, usa un campo trampa y limita los intentos por IP durante diez minutos, por instancia. La clave de envío evita duplicados de un mismo reintento dentro de esa instancia. Los avisos se gestionan desde el buzón receptor.
 
 ## Analítica y cookies
 
@@ -93,7 +105,7 @@ PUBLIC_UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js
 
 La etiqueta solo carga después de Aceptar. Rechazar tiene igual peso visual. La preferencia se guarda bajo `republikken-consent-v1` y se puede cambiar desde el footer. Si se revoca después de cargar Umami o Google Maps, la página se recarga para retirar ese contenido externo.
 
-Eventos: `reserve_click` (espacio), `whatsapp_click`, `phone_click`, `quote_prepared` (WhatsApp, sin afirmar envío), `quote_submit` (respuesta del proveedor confirmada), `view_prices` y `calculator_use`. Nunca se adjuntan nombre, correo, teléfono ni texto del formulario a los eventos. El mapa de Google se carga automáticamente al aceptar las cookies opcionales; si se rechazan, aparece un aviso en su lugar.
+Eventos: `reserve_click` (espacio), `whatsapp_click`, `phone_click`, `quote_prepared` (preparación de WhatsApp), `quote_submit` (envío confirmado), `view_prices` y `calculator_use`. Nunca se adjuntan nombre, correo, teléfono ni texto del formulario a los eventos. El mapa de Google se carga automáticamente al aceptar las cookies opcionales; si se rechazan, aparece un aviso en su lugar.
 
 ## Fotos, marca y sello de Cámara
 
@@ -105,13 +117,13 @@ Logo provisional en `src/components/Logo.astro` y `public/brand/logo.svg`. Susti
 
 El sello está desactivado en `site.chamber`. Añade el SVG oficial a `public/brand/`, configura el enlace y activa `enabled` tras confirmar autorización. El PDF solo aporta instrucciones, no el archivo «Sello Club Cámara HTML.txt» que menciona. No se ha fingido una acreditación ni se ha inyectado código externo desconocido.
 
-## Sede oculta y testimonios
+## Plaza Miranda, historia y reseñas
 
-`SHOW_PLAZA_MIRANDA = false` filtra los datos antes de renderizar. No se genera su página, opción de reserva, imagen OG, enlace, JSON-LD ni entrada de sitemap; `npm run verify` comprueba también los bundles públicos.
+La sede de Plaza Miranda figura en Los espacios, Reservar, Contacto, el sitemap y el JSON-LD. Las tarifas y fotos de los despachos se gestionan en Cobot.
 
-Para activarla: completa dirección, tarifa, fotos y enlace Cobot, cambia la bandera y revisa `/espacios/plaza-miranda`, listado de espacios y selector de reserva. La ficha está preparada; aún requiere esos datos para una publicación correcta. No reutilices la dirección de la sede principal como dirección de la nueva sede.
+`/sobre-nosotros/` se redirige a `/nuestra-historia` mediante las reglas HTTP de Netlify, Vercel y Cloudflare Pages. En la compilación local, Astro genera una redirección HTML en `/sobre-nosotros`. Para otros alojamientos, configura la redirección HTTP desde ambas variantes de la URL antigua.
 
-Testimonios y marcas: `site.socialProof.enabled` está desactivado y los arrays vacíos. `SocialProof.astro` solo renderiza datos reales que introduzcas. No se han inventado opiniones, logos, valoraciones ni contadores.
+La portada enlaza a Google Maps para consultar las reseñas. `site.socialProof` admite testimonios para los que el negocio tenga autorización.
 
 ## Idiomas
 
@@ -121,9 +133,9 @@ Astro i18n está configurado con español como único idioma activo. `site.local
 
 No se ha publicado ni modificado la web en producción. Completa `PENDIENTES.md` antes del lanzamiento.
 
-- **Netlify:** `netlify.toml` incluido, comando `npm run build`, directorio `dist`.
-- **Vercel:** `vercel.json` incluido, framework Astro, salida `dist`.
-- **Cloudflare Pages:** comando `npm run build`, salida `dist`, Node 24. Sin adaptador Worker ni SSR.
+- **Netlify:** `netlify.toml` incluido, comando `npm run build`, directorio `dist` y función de formularios en `netlify/functions/`.
+- **Vercel:** `vercel.json` incluido, framework Astro, salida `dist` y función de formularios en `api/`.
+- **Cloudflare Pages:** comando `npm run build`, salida `dist`, Node 24. El formulario por correo requiere el backend de Node descrito arriba.
 - Otro hosting: sirve `dist/` como archivos estáticos, resuelve rutas limpias a sus `index.html` y usa `404.html` para rutas inexistentes.
 
 Establece `SITE_URL` si el dominio definitivo cambia y recompila: controla canonicals, sitemap, JSON-LD y OG. No añadas barras finales a las URLs canónicas. Activa HTTPS, compresión Brotli/gzip y caché de assets con hash.
@@ -139,7 +151,7 @@ npm test
 AUDIT_URL=http://localhost:4322 npm run audit
 ```
 
-Para auditar rutas concretas: `npm run audit -- / /profesionales`. Requiere Chrome local; ajusta `CHROME_PATH` si corresponde. No ejecutes auditorías en paralelo si quieres comparar rendimiento. Los informes incluyen perfil, URL y fecha. Las páginas legales y el 404 se excluyen del objetivo SEO 100 porque llevan `noindex` deliberadamente.
+Para auditar rutas concretas: `npm run audit -- / /profesionales`. Requiere Chrome local; ajusta `CHROME_PATH` si corresponde. No ejecutes auditorías en paralelo si quieres comparar rendimiento. Los informes incluyen perfil, URL y fecha. El 404 y las páginas de aviso legal, privacidad y cookies se excluyen de la auditoría general.
 
 - `reports/structure.json`: rutas, títulos, descripciones, enlaces y schema.
 - `reports/interactions.json`: pruebas DOM con red simulada; nunca envíos reales.

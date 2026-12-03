@@ -1,7 +1,15 @@
 ---
 import { site } from '../data/config';
+import Icon from './Icon.astro';
 const { enabled, testimonials, brands } = site.socialProof;
 ---
+
+<section class="wrap related-band" aria-labelledby="google-reviews">
+  <h2 id="google-reviews">Reseñas de Republikken Maó.</h2>
+  <a class="text-link" href={site.googleReviews} target="_blank" rel="noopener noreferrer">
+    Leer reseñas en Google <Icon name="diagonal" />
+  </a>
+</section>
 
 {enabled && (testimonials.length > 0 || brands.length > 0) && (
   <section class="section wrap social-proof">

@@ -24,7 +24,7 @@ async function create(route = '/', search = '', configure = () => {}) {
   const calls = [];
   w.fetch = async (...args) => {
     calls.push(args);
-    return { ok: true };
+    return { ok: true, json: async () => ({ ok: true }) };
   };
   configure(w);
   w.eval(script);
@@ -43,10 +43,14 @@ async function create(route = '/', search = '', configure = () => {}) {
     el.click();
     return el;
   };
-  const submit = async () => {
-    doc
-      .querySelector('form')
-      .dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  const submit = async (channel = 'email') => {
+    doc.querySelector('form').dispatchEvent(
+      new w.SubmitEvent('submit', {
+        bubbles: true,
+        cancelable: true,
+        submitter: doc.querySelector(`button[type=submit][value=${channel}]`),
+      }),
+    );
     await new Promise((r) => setTimeout(r, 5));
   };
   return { dom, w, doc, calls, fill, click, submit };
@@ -61,13 +65,24 @@ async function test(name, fn) {
     console.error(`FAIL ${name}: ${e.message}`);
   }
 }
-await test('Mobile menu opens, Escape closes it and returns focus', async () => {
-  const t = await create();
+await test('Header groups mark the current page and Escape returns focus in order', async () => {
+  const t = await create('/nuestra-historia');
   const b = t.click('.menu-toggle');
+  const nav = t.doc.getElementById(b.getAttribute('aria-controls'));
+  const current = nav.querySelector('a[aria-current=page]');
+  assert.equal(current.getAttribute('href'), '/nuestra-historia');
+  const group = current.closest('details');
+  const summary = group.querySelector('summary');
+  assert(summary.classList.contains('is-current-section'));
   assert.equal(b.getAttribute('aria-expanded'), 'true');
-  assert.equal(t.doc.querySelector('#mobile-menu').hidden, false);
+  group.open = true;
+  current.focus();
   t.doc.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
-  assert.equal(t.doc.querySelector('#mobile-menu').hidden, true);
+  assert.equal(group.open, false);
+  assert.equal(t.doc.activeElement, summary);
+  assert.equal(b.getAttribute('aria-expanded'), 'true');
+  t.doc.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.equal(b.getAttribute('aria-expanded'), 'false');
   assert.equal(t.doc.activeElement, b);
   t.dom.window.close();
 });
@@ -98,6 +113,7 @@ await test('Booking respects deep link and updates outgoing resource and WhatsAp
     /yoga, pilates y fitness/,
   );
   assert.equal(t.doc.querySelector('[data-booking-link]').dataset.space, 'fitness');
+  assert.match(t.doc.querySelector('[data-booking-link]').href, /cobot\.me\/book\/[^/]+\/[^/?]+/);
   marketing.click();
   assert.match(
     decodeURIComponent(t.doc.querySelector('[data-booking-whatsapp]').href),
@@ -105,14 +121,69 @@ await test('Booking respects deep link and updates outgoing resource and WhatsAp
   );
   t.click('input[value=eventos]');
   assert.equal(t.doc.querySelector('[data-booking-name]').textContent, 'Sala de eventos');
-  assert.match(t.doc.querySelector('[data-booking-hint]').textContent, /calendario general/);
-  assert.equal(t.doc.querySelectorAll('input[value=miranda]').length, 0);
+  assert.match(t.doc.querySelector('[data-booking-address]').textContent, /Doctor Camps/);
+  assert.match(t.doc.querySelector('[data-booking-hint]').textContent, /disponibilidad/);
+  t.click('input[value=miranda]');
+  assert.equal(
+    t.doc.querySelector('[data-booking-name]').textContent,
+    'Despachos de Plaza Miranda',
+  );
+  assert.equal(
+    t.doc.querySelector('[data-booking-link]').href,
+    'https://republikken-mao.cobot.me/book',
+  );
+  assert.match(t.doc.querySelector('[data-booking-hint]').textContent, /Plaza Miranda/);
+  assert.equal(t.doc.querySelector('[data-booking-address]').textContent, 'Plaza Miranda, 14');
+  assert.match(t.doc.querySelector('[data-booking-price]').textContent, /Cobot/);
   t.dom.window.close();
 });
 await test('Unknown booking space safely falls back to the private office', async () => {
-  const t = await create('/reservar', '?espacio=miranda');
+  const t = await create('/reservar', '?espacio=desconocido');
   assert.equal(t.doc.querySelector('[data-booking-name]').textContent, 'Despacho privado');
   t.dom.window.close();
+});
+await test('Space booking buttons open the matching Cobot resource', async () => {
+  const booking = await create('/reservar');
+  const resourceUrls = new Map(
+    ['despacho', 'eventos', 'fitness'].map((id) => {
+      const { cobot } = booking.doc.querySelector(`input[value="${id}"]`).dataset;
+      assert.match(cobot, /^https:\/\/republikken-mao\.cobot\.me\/book\/[^/]+\/[^/?]+/);
+      return [id, cobot];
+    }),
+  );
+  assert.equal(new Set(resourceUrls.values()).size, resourceUrls.size);
+  booking.dom.window.close();
+
+  for (const [route, id] of [
+    ['/profesionales', 'despacho'],
+    ['/eventos-formaciones', 'eventos'],
+    ['/reuniones-empresas', 'eventos'],
+    ['/entrenadores-fitness', 'fitness'],
+  ]) {
+    const t = await create(route);
+    for (const selector of [
+      '.header-cta',
+      '.header-mobile-action a',
+      '.mobile-booking > .button',
+      '.landing-hero a[data-track="reserve_click"]',
+    ]) {
+      const link = t.doc.querySelector(selector);
+      assert.equal(link?.href, resourceUrls.get(id), `${route} ${selector}`);
+      assert.equal(link.target, '_blank');
+    }
+    assert.equal(
+      t.doc.querySelector('.closing-cta .button').getAttribute('href'),
+      route === '/eventos-formaciones' ? '/presupuesto' : resourceUrls.get(id),
+    );
+    t.dom.window.close();
+  }
+  for (const route of ['/espacios', '/tarifas']) {
+    const t = await create(route);
+    const links = t.doc.querySelectorAll('main a[data-track="reserve_click"]');
+    assert.equal(links.length, resourceUrls.size);
+    for (const link of links) assert.equal(link.href, resourceUrls.get(link.dataset.space));
+    t.dom.window.close();
+  }
 });
 await test('Quote requires core fields and privacy without making a request', async () => {
   const t = await create('/presupuesto');
@@ -147,34 +218,51 @@ await test('Quote checks workshop capacity and audience maximum', async () => {
   assert.match(t.doc.querySelector('#attendees-error').textContent, /70/);
   t.dom.window.close();
 });
-await test('Quote rejects invalid email, past dates and Sunday', async () => {
+await test('Quote rejects invalid email and past dates, and accepts Sunday', async () => {
   const t = await create('/presupuesto');
   validForm(t);
   t.fill('#email', 'invalid');
-  t.fill('#event-date', '2027-01-03');
+  const date = t.doc.querySelector('#event-date');
+  const sunday = new Date(`${date.min}T12:00:00Z`);
+  sunday.setUTCDate(sunday.getUTCDate() + ((7 - sunday.getUTCDay()) % 7));
+  t.fill('#event-date', sunday.toISOString().slice(0, 10));
   await t.submit();
   assert.equal(t.doc.querySelector('#email').getAttribute('aria-invalid'), 'true');
-  assert.match(t.doc.querySelector('#event-date-error').textContent, /lunes a sábado/);
+  assert.equal(date.getAttribute('aria-invalid'), 'false');
   t.fill('#event-date', '2020-01-01');
   await t.submit();
   assert.equal(t.doc.querySelector('#event-date').getAttribute('aria-invalid'), 'true');
   t.dom.window.close();
 });
-await test('WhatsApp fallback prepares an encoded message, never pretends to send', async () => {
+await test('WhatsApp prepares its message without sending an email', async () => {
   const t = await create('/presupuesto');
   validForm(t);
   t.click('#marketing');
   t.fill('#details', 'Prueba local <script>alert(1)</script>');
-  await t.submit();
+  await t.submit('whatsapp');
   const status = t.doc.querySelector('#form-status');
   assert.equal(status.hidden, false);
   assert.match(status.textContent, /Todavía no se ha enviado/);
-  const a = status.querySelector('a');
-  assert.match(a.href, /^https:\/\/wa.me\/34652505948\?text=/);
-  assert.match(decodeURIComponent(a.href), /prueba@example.com/);
-  assert.match(decodeURIComponent(a.href), /doy mi consentimiento/);
+  const wa = status.querySelector('a[href^="https://wa.me/"]');
+  assert.match(wa.href, /^https:\/\/wa.me\/34652505948\?text=/);
+  assert.match(decodeURIComponent(wa.href), /prueba@example.com/);
+  assert.match(decodeURIComponent(wa.href), /doy mi consentimiento/);
   assert.equal(status.querySelector('script'), null);
   assert.equal(t.calls.length, 0);
+  t.dom.window.close();
+});
+await test('Quote email sends the fields to the Gmail endpoint and clears after confirmation', async () => {
+  const t = await create('/presupuesto');
+  validForm(t);
+  await t.submit();
+  const [[url, options]] = t.calls;
+  assert.equal(url, '/api/forms');
+  assert.equal(options.method, 'POST');
+  assert.equal(options.body.get('email'), 'prueba@example.com');
+  assert.equal(options.body.get('privacidad'), 'on');
+  assert(options.headers['Idempotency-Key']);
+  assert.match(t.doc.querySelector('#form-status').textContent, /Solicitud enviada por correo/);
+  assert.equal(t.doc.querySelector('#name').value, '');
   t.dom.window.close();
 });
 await test('Honeypot blocks the outgoing request', async () => {
@@ -212,10 +300,14 @@ await test('Form HTTP failure preserves entered data and shows recovery', async 
   assert.match(t.doc.querySelector('#form-status').textContent, /No hemos podido confirmar/);
   assert.equal(t.doc.querySelector('#name').value, 'Prueba local');
   assert.equal(t.doc.querySelector('button[type=submit]').disabled, false);
+  const mail = new URL(t.doc.querySelector('#form-status a[href^="mailto:"]').href);
+  assert.equal(mail.pathname, 'contacto@republikkenmao.com');
+  assert.match(mail.searchParams.get('body'), /prueba@example.com/);
+  assert(t.doc.querySelector('#form-status a[href^="https://wa.me/"]'));
   t.dom.window.close();
 });
-await test('Home and contact load Google Maps only after cookie consent', async () => {
-  for (const route of ['/', '/contacto']) {
+await test('Home, contact and Plaza Miranda load Google Maps only after cookie consent', async () => {
+  for (const route of ['/', '/contacto', '/plaza-miranda']) {
     const t = await create(route);
     assert.equal(t.doc.querySelectorAll('iframe').length, 0);
     assert.match(t.doc.querySelector('.map-consent').textContent, /Acepta las cookies/);
@@ -224,7 +316,7 @@ await test('Home and contact load Google Maps only after cookie consent', async 
     t.click('[data-cookie-settings]');
     t.click('[data-consent=granted]');
     assert.equal(t.doc.querySelectorAll('iframe').length, 1);
-    assert.match(t.doc.querySelector('iframe').title, /Republikken/);
+    assert.match(t.doc.querySelector('iframe').title, /Republikken|Plaza Miranda/);
     assert.match(t.doc.querySelector('iframe').src, /^https:\/\/maps\.google\.com\/maps\?/);
     t.dom.window.close();
   }

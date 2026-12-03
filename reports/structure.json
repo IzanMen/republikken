@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-25T15:45:42.288Z",
+  "checkedAt": "2026-12-03T20:55:06.831Z",
   "pages": [
     {
       "route": "/404.html",
@@ -9,6 +9,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite"
       ],
       "faqCount": 0
@@ -17,9 +18,10 @@
       "route": "/aviso-legal",
       "title": "Aviso legal | Republikken Maó",
       "titleLength": 29,
-      "descriptionLength": 81,
+      "descriptionLength": 94,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
@@ -34,11 +36,26 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "FAQPage"
       ],
       "faqCount": 4
+    },
+    {
+      "route": "/condiciones-reserva-cancelacion",
+      "title": "Condiciones de reserva y cancelación | Republikken Maó",
+      "titleLength": 54,
+      "descriptionLength": 143,
+      "schemaTypes": [
+        "Organization",
+        "LocalBusiness",
+        "LocalBusiness",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "faqCount": 0
     },
     {
       "route": "/contacto",
@@ -48,6 +65,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
       ],
@@ -55,11 +73,12 @@
     },
     {
       "route": "/cookies",
-      "title": "Cookies y preferencias | Republikken Maó",
-      "titleLength": 40,
-      "descriptionLength": 97,
+      "title": "Política de cookies | Republikken Maó",
+      "titleLength": 37,
+      "descriptionLength": 106,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
@@ -74,12 +93,13 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "FAQPage",
         "Service"
       ],
-      "faqCount": 7
+      "faqCount": 8
     },
     {
       "route": "/espacios",
@@ -88,6 +108,7 @@
       "descriptionLength": 132,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
@@ -105,6 +126,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "FAQPage",
@@ -120,6 +142,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "Article"
@@ -134,6 +157,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
       ],
@@ -143,9 +167,10 @@
       "route": "/guias/organizar-curso-formacion-mao",
       "title": "Cómo organizar un curso o una formación en Maó",
       "titleLength": 46,
-      "descriptionLength": 144,
+      "descriptionLength": 134,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
@@ -161,6 +186,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "Article"
@@ -175,18 +201,48 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "FAQPage"
       ],
       "faqCount": 3
     },
     {
+      "route": "/nuestra-historia",
+      "title": "Nuestra historia | Republikken Maó",
+      "titleLength": 34,
+      "descriptionLength": 100,
+      "schemaTypes": [
+        "Organization",
+        "LocalBusiness",
+        "LocalBusiness",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "faqCount": 0
+    },
+    {
       "route": "/pases-bonos",
       "title": "Pases diarios y bonos de coworking en Maó | Republikken",
       "titleLength": 55,
-      "descriptionLength": 131,
+      "descriptionLength": 111,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
+        "LocalBusiness",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "faqCount": 0
+    },
+    {
+      "route": "/plaza-miranda",
+      "title": "Despachos en Plaza Miranda, Maó | Republikken",
+      "titleLength": 45,
+      "descriptionLength": 134,
+      "schemaTypes": [
+        "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
@@ -201,11 +257,12 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "FAQPage"
       ],
-      "faqCount": 20
+      "faqCount": 22
     },
     {
       "route": "/presupuesto",
@@ -215,6 +272,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
       ],
@@ -222,11 +280,12 @@
     },
     {
       "route": "/privacidad",
-      "title": "Privacidad | Republikken Maó",
-      "titleLength": 28,
-      "descriptionLength": 104,
+      "title": "Política de privacidad | Republikken Maó",
+      "titleLength": 40,
+      "descriptionLength": 111,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
@@ -240,6 +299,7 @@
       "descriptionLength": 132,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
@@ -256,6 +316,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
       ],
@@ -269,6 +330,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList"
       ],
@@ -278,9 +340,10 @@
       "route": "/reuniones-empresas",
       "title": "Alquiler de sala de reuniones en Maó | Republikken",
       "titleLength": 50,
-      "descriptionLength": 132,
+      "descriptionLength": 139,
       "schemaTypes": [
         "Organization",
+        "LocalBusiness",
         "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
@@ -297,6 +360,7 @@
       "schemaTypes": [
         "Organization",
         "LocalBusiness",
+        "LocalBusiness",
         "WebSite",
         "BreadcrumbList",
         "FAQPage"
@@ -305,5 +369,5 @@
     }
   ],
   "errors": [],
-  "scope": "Local HTML, assets, links, SEO lengths, JSON-LD shape/content, hidden location. Not an external Google Rich Results certification."
+  "scope": "Local HTML, assets, links, SEO lengths, redirects and JSON-LD shape/content."
 }

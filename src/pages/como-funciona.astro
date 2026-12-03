@@ -4,7 +4,7 @@ import CTA from '../components/CTA.astro';
 import FAQ from '../components/FAQ.astro';
 import Icon from '../components/Icon.astro';
 import EditorialHero from '../components/EditorialHero.astro';
-import { commonFAQ } from '../data/config';
+import { bookingTermsPath, commonFAQ } from '../data/config';
 import stairs from '../assets/images/escalera-republikken-mao.jpg';
 const faqs = [commonFAQ[0], commonFAQ[2], commonFAQ[3], commonFAQ[4]];
 const steps = [
@@ -26,11 +26,11 @@ const steps = [
   },
   {
     title: 'Llega y céntrate en lo tuyo.',
-    text: 'Acordamos contigo las instrucciones de acceso antes de tu visita. Todo está incluido.',
+    text: 'Recibirás las instrucciones de acceso después de reservar. Respeta el horario reservado y deja el material recogido al terminar.',
     detail:
-      'Respeta el horario reservado y deja el material recogido al terminar. Para cambios, cancelaciones o necesidades especiales, contacta con Fran antes de confirmar.',
-    href: '/contacto',
-    link: 'Habla con Fran',
+      'Si necesitas cambiar o cancelar una reserva, revisa el plazo que corresponde a tu espacio.',
+    href: `${bookingTermsPath}#cambios-y-cancelaciones`,
+    link: 'Condiciones de reserva y cancelación',
   },
 ];
 ---

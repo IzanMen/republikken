@@ -2,7 +2,9 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": { "api/forms.js": { "maxDuration": 25 } },
   "trailingSlash": false,
+  "redirects": [{ "source": "/sobre-nosotros", "destination": "/nuestra-historia", "statusCode": 301 }],
   "headers": [{"source":"/(.*)","headers":[
     {"key":"X-Content-Type-Options","value":"nosniff"},
     {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},

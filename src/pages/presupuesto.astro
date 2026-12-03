@@ -4,7 +4,14 @@ import Cube from '../components/Cube.astro';
 import Icon from '../components/Icon.astro';
 import EditorialHero from '../components/EditorialHero.astro';
 import { rates } from '../data/rates';
-import { site, whatsapp } from '../data/config';
+import { eventCapacity, site, whatsapp } from '../data/config';
+import {
+  eventFormats,
+  eventServices,
+  eventTypes,
+  quoteEndpoint,
+  quoteLimits,
+} from '../data/quote.mjs';
 import event from '../assets/images/evento-profesional-republikken-mao.webp';
 ---
 
@@ -26,7 +33,16 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
       </p>
     </EditorialHero>
     <div class="form-layout">
-      <form class="quote-form" id="quote-form" data-endpoint={site.formEndpoint} novalidate>
+      <form
+        class="quote-form"
+        id="quote-form"
+        method="post"
+        data-endpoint={site.formEndpoint}
+        data-gmail-endpoint={quoteEndpoint}
+        data-email={site.email}
+        data-whatsapp={whatsapp('')}
+        novalidate
+      >
         <fieldset>
           <legend>
             <span>01</span>¿Qué tienes en mente?
@@ -36,12 +52,9 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
               <label for="event-type">Tipo de evento *</label>
               <select id="event-type" name="tipo" required>
                 <option value="">Elige una opción</option>
-                <option>Presentación de producto</option>
-                <option>Formación o taller</option>
-                <option>Reunión de empresa</option>
-                <option>Junta de propietarios</option>
-                <option>Encuentro profesional o cultural</option>
-                <option>Otro evento profesional</option>
+                {eventTypes.map((type) => (
+                  <option value={type}>{type}</option>
+                ))}
               </select>
               <span class="error-text" aria-live="polite"></span>
             </div>
@@ -58,7 +71,9 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
                 name="asistentes"
                 type="number"
                 min="1"
-                max="70"
+                max={eventCapacity.auditorium}
+                data-max-tables={eventCapacity.tables}
+                data-max-auditorium={eventCapacity.auditorium}
                 step="1"
                 inputmode="numeric"
                 placeholder="Por ejemplo, 20"
@@ -68,11 +83,15 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
             </div>
             <div class="field">
               <label for="format">Formato *</label>
-              <select id="format" name="formato" required>
+              <select id="format" name="formato" data-tables={eventFormats.tables} required>
                 <option value="">Elige un montaje</option>
-                <option value="Auditorio">Auditorio · hasta 70 personas</option>
-                <option value="Taller con mesas">Taller con mesas · hasta 24</option>
-                <option value="Por definir">Lo decidimos juntos</option>
+                <option value={eventFormats.auditorium}>
+                  Auditorio · hasta {eventCapacity.auditorium} personas
+                </option>
+                <option value={eventFormats.tables}>
+                  Taller con mesas · hasta {eventCapacity.tables}
+                </option>
+                <option value={eventFormats.undecided}>Lo decidimos juntos</option>
               </select>
               <span class="error-text" aria-live="polite"></span>
             </div>
@@ -82,7 +101,7 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
                 id="hours"
                 name="horario"
                 type="text"
-                maxlength="150"
+                maxlength={quoteLimits.horario}
                 placeholder="Por ejemplo, de 10:00 a 14:00"
               />
             </div>
@@ -94,13 +113,7 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
           </legend>
           <p class="form-note">Opcional. Los servicios adicionales se presupuestan aparte.</p>
           <div class="check-grid">
-            {[
-              'Catering',
-              'Montaje a medida',
-              'Acompañamiento',
-              'Sala contigua',
-              'Despacho auxiliar',
-            ].map((s) => (
+            {eventServices.map((s) => (
               <label class="check-option">
                 <input type="checkbox" name="servicios" value={s} />
                 {s}
@@ -112,7 +125,7 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
             <textarea
               id="details"
               name="detalles"
-              maxlength="2000"
+              maxlength={quoteLimits.detalles}
               rows="4"
               placeholder="Cuéntanos tu idea, las necesidades técnicas o de catering…"
             ></textarea>
@@ -128,12 +141,23 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
           <div class="form-grid">
             <div class="field">
               <label for="name">Tu nombre *</label>
-              <input id="name" name="nombre" autocomplete="name" maxlength="100" required />
+              <input
+                id="name"
+                name="nombre"
+                autocomplete="name"
+                maxlength={quoteLimits.nombre}
+                required
+              />
               <span class="error-text" aria-live="polite"></span>
             </div>
             <div class="field">
               <label for="company">Empresa o proyecto</label>
-              <input id="company" name="empresa" autocomplete="organization" maxlength="120" />
+              <input
+                id="company"
+                name="empresa"
+                autocomplete="organization"
+                maxlength={quoteLimits.empresa}
+              />
             </div>
             <div class="field">
               <label for="email">Correo electrónico *</label>
@@ -142,7 +166,7 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
                 name="email"
                 type="email"
                 autocomplete="email"
-                maxlength="180"
+                maxlength={quoteLimits.email}
                 required
               />
               <span class="error-text" aria-live="polite"></span>
@@ -154,7 +178,7 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
                 name="telefono"
                 type="tel"
                 autocomplete="tel"
-                maxlength="30"
+                maxlength={quoteLimits.telefono}
                 inputmode="tel"
               />
             </div>
@@ -167,8 +191,8 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
         <label class="privacy-check">
           <input type="checkbox" name="privacidad" id="privacy" required />
           <span>
-            He leído la <a href="/privacidad">política de privacidad</a> y acepto que Republikken C.B.
-            use mis datos para responder a mi solicitud. *
+            He leído la <a href="/privacidad">política de privacidad</a> y acepto que Republikken
+            C.B. use mis datos para responder a mi solicitud. *
           </span>
         </label>
         <p class="error-text" id="privacy-error" aria-live="polite"></p>
@@ -179,14 +203,16 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
             darme de baja cuando quiera.
           </span>
         </label>
-        <button class="button" type="submit">
-          {site.formEndpoint ? 'Enviar solicitud' : 'Preparar solicitud por WhatsApp'}
-          <Icon name="diagonal" />
-        </button>
+        <div class="actions">
+          <button class="button" type="submit" value="email" disabled>
+            Enviar por correo <Icon name="diagonal" />
+          </button>
+          <button class="button button-outline" type="submit" value="whatsapp" disabled>
+            Preparar WhatsApp <Icon name="chat" />
+          </button>
+        </div>
         <p class="form-note" style="margin-top:15px">
-          {site.formEndpoint
-            ? 'Esta solicitud no confirma ni bloquea una reserva.'
-            : 'Al pulsar, se abrirá WhatsApp con tu mensaje preparado. Tu solicitud se enviará a través de WhatsApp (Meta) solo cuando tú lo envíes. Esta solicitud no confirma una reserva.'}
+          Esta solicitud no confirma ni bloquea una reserva.
         </p>
         <p class="form-note legal-basic">
           <strong>Responsable:</strong> Republikken C.B. <strong>Finalidad:</strong> atender tu
@@ -201,8 +227,8 @@ import event from '../assets/images/evento-profesional-republikken-mao.webp';
             Para preparar el formulario, activa JavaScript o{' '}
             <a href={whatsapp('Hola, Fran. Me gustaría pedir presupuesto para un evento.')}>
               cuéntanos tu evento por WhatsApp
-            </a>
-            .
+            </a>{' '}
+            o <a href={`mailto:${site.email}`}>por correo</a>.
           </p>
         </noscript>
       </form>

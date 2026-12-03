@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EditorialHero from '../components/EditorialHero.astro';
+import Icon from '../components/Icon.astro';
+import PhotoComparison from '../components/PhotoComparison.astro';
+import { site, whatsapp } from '../data/config';
+import facade from '../assets/images/fachada-republikken-doctor-camps.webp';
+import entranceBefore from '../assets/images/entrada-doctor-camps-antes.webp';
+import entranceAfter from '../assets/images/entrada-doctor-camps-despues.webp';
+import facadeBefore from '../assets/images/fachada-doctor-camps-antes.webp';
+import facadeAfter from '../assets/images/fachada-doctor-camps-despues.webp';
+
+const milestones = [
+  ['Años 70', 'Abren las Galerías Menorca, el pasaje que une Clavé y Doctor Camps.'],
+  ['Años 90', 'En Copenhague, Lau, primo de Ana, cofunda Republikken.'],
+  ['Años 2010', 'Las galerías cierran y pasan casi diez años sin vida.'],
+  ['2024', 'Tras reformarlas local a local, abrimos Republikken Maó.'],
+  ['2026', 'Sumamos un nuevo espacio en Plaza Miranda.'],
+];
+---
+
+<Layout
+  title="Nuestra historia | Republikken Maó"
+  description="De unas galerías cerradas en el centro de Maó (Mahón) a un espacio para trabajar, formarse y moverse"
+  breadcrumbs={[{ name: 'Nuestra historia', url: '/nuestra-historia' }]}
+>
+  <div class="wrap">
+    <EditorialHero
+      src={facade}
+      alt="Entrada de Republikken Maó por Doctor Camps, iluminada al anochecer"
+    >
+      <span class="eyebrow">Nuestra historia</span>
+      <h1>De galerías olvidadas a espacio compartido.</h1>
+      <p>
+        Una idea nacida en Copenhague, un edificio con medio siglo de historia en el centro de Maó y
+        las ganas de devolverle la vida.
+      </p>
+    </EditorialHero>
+
+    <ol class="history-timeline" tabindex="0" aria-label="Historia de Republikken Maó">
+      {milestones.map(([year, detail]) => (
+        <li>
+          <strong>{year}</strong>
+          <p>{detail}</p>
+        </li>
+      ))}
+    </ol>
+
+    <section class="section" aria-labelledby="gallery-title">
+      <div class="section-heading">
+        <h2 id="gallery-title">Las Galerías Menorca, antes y después.</h2>
+      </div>
+      <div class="history-gallery">
+        <PhotoComparison
+          caption="Entrada de Doctor Camps"
+          before={entranceBefore}
+          after={entranceAfter}
+        />
+        <PhotoComparison
+          caption="Fachada en la calle Doctor Camps"
+          before={facadeBefore}
+          after={facadeAfter}
+        />
+      </div>
+    </section>
+
+    <section class="related-band history-closing">
+      <div>
+        <p>
+          Hoy son 1.300 m² y 21 espacios donde trabajan, enseñan y entrenan profesionales muy
+          distintos. Nos guía un cubo: libertad, igualdad y comunidad; cuerpo, mente y espíritu.
+        </p>
+        <p>Somos Fran y Ana, y estamos detrás de cada reserva.</p>
+        <p>
+          <strong>{site.tagline}.</strong>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="button" href="/espacios">
+          Conoce los espacios <Icon />
+        </a>
+        <a
+          class="text-link"
+          href={whatsapp()}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="whatsapp_click"
+        >
+          Habla con Fran <Icon name="chat" />
+        </a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .history-timeline {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(175px, 1fr));
+    overflow-x: auto;
+    list-style: none;
+    padding: 0 0 15px;
+    margin: 30px 0 0;
+    scroll-snap-type: x proximity;
+  }
+  .history-timeline li {
+    padding: 15px 20px 10px 0;
+    border-top: 2px solid var(--olive);
+    scroll-snap-align: start;
+  }
+  .history-timeline strong {
+    color: var(--olive);
+    font-size: 20px;
+  }
+  .history-timeline p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .history-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .history-closing {
+    margin-bottom: var(--space);
+  }
+  .history-closing p + p {
+    margin-top: 12px;
+  }
+  @media (max-width: 700px) {
+    .history-gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

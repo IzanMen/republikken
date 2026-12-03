@@ -159,34 +159,53 @@ if (priceSection && 'IntersectionObserver' in window) {
   );
   observer.observe(priceSection);
 }
-const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
-const menu = document.getElementById('mobile-menu');
-function closeMenu() {
-  if (menu) menu.hidden = true;
-  menuButton?.setAttribute('aria-expanded', 'false');
-  menuButton?.setAttribute('aria-label', 'Abrir menú');
+const header = document.querySelector<HTMLElement>('.site-header');
+const menuButton = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+const headerNav = header?.querySelector<HTMLElement>('#header-navigation');
+if (header && menuButton && headerNav) {
+  const narrowScreen = matchMedia('(max-width: 960px)');
+  const openSection = () => headerNav.querySelector<HTMLDetailsElement>('details[open]');
+  const isMenuOpen = () => menuButton.getAttribute('aria-expanded') === 'true';
+  const setMenu = (open: boolean) => {
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    const section = openSection();
+    if (!open && section) section.open = false;
+  };
+
+  menuButton.addEventListener('click', () => setMenu(!isMenuOpen()));
+  headerNav.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if ((event.target as Element).closest('a[href]')) setMenu(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target as Node)) setMenu(false);
+  });
+  document.addEventListener('focusin', (event) => {
+    const target = event.target as Node;
+    if (!header.contains(target)) {
+      setMenu(false);
+    } else {
+      const section = openSection();
+      if (section && !section.contains(target)) section.open = false;
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const section = openSection();
+    if (section) {
+      section.open = false;
+      section.querySelector('summary')?.focus();
+    } else if (isMenuOpen()) {
+      setMenu(false);
+      menuButton.focus();
+    }
+  });
+  narrowScreen.addEventListener('change', () => setMenu(false));
 }
-menuButton?.addEventListener('click', () => {
-  if (!menu) return;
-  const open = menu.hidden;
-  menu.hidden = !open;
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menu && !menu.hidden) {
-    closeMenu();
-    menuButton?.focus();
-  }
-});
-menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
-matchMedia('(min-width: 851px)').addEventListener('change', (e) => {
-  if (e.matches) closeMenu();
-});
 
 // Motion system: progressive, lightweight and fully disabled for reduced-motion users.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const header = document.querySelector<HTMLElement>('.site-header');
 const updateHeader = () => header?.classList.toggle('is-scrolled', scrollY > 24);
 updateHeader();
 addEventListener('scroll', updateHeader, { passive: true });
@@ -324,6 +343,7 @@ if (booking) {
     const input = radios.find((r) => r.checked)!;
     booking.querySelector('[data-booking-name]')!.textContent = input.dataset.name!;
     booking.querySelector('[data-booking-price]')!.textContent = input.dataset.price!;
+    booking.querySelector('[data-booking-address]')!.textContent = input.dataset.address!;
     const link = booking.querySelector<HTMLAnchorElement>('[data-booking-link]')!;
     link.href = input.dataset.cobot!;
     link.dataset.space = input.value;
@@ -333,10 +353,7 @@ if (booking) {
       : '';
     wa.href = `https://wa.me/34652505948?text=${encodeURIComponent(`Hola, Fran. Quería consultar disponibilidad de ${input.dataset.name!.toLowerCase()}.${marketingMessage}`)}`;
     wa.dataset.space = input.value;
-    booking.querySelector('[data-booking-hint]')!.textContent =
-      input.dataset.direct === 'true'
-        ? 'Se abre la disponibilidad de este espacio en otra pestaña. Revisa el precio total y las condiciones antes de pagar.'
-        : 'Se abre el calendario general de salas en otra pestaña. Selecciona allí el recurso; si no aparece, consulta con Fran.';
+    booking.querySelector('[data-booking-hint]')!.textContent = input.dataset.hint!;
   };
   radios.forEach((r) => r.addEventListener('change', update));
   marketing?.addEventListener('change', update);
@@ -357,6 +374,16 @@ if (form) {
   const attendees = form.querySelector<HTMLInputElement>('[name="asistentes"]')!;
   const format = form.querySelector<HTMLSelectElement>('[name="formato"]')!;
   const privacy = form.querySelector<HTMLInputElement>('[name="privacidad"]')!;
+  const submitButtons = [...form.querySelectorAll<HTMLButtonElement>('button[type=submit]')];
+  const sendControls = [
+    ...submitButtons,
+    ...form.querySelectorAll<HTMLFieldSetElement | HTMLInputElement>(
+      'fieldset, input[name=privacidad], input[name=marketing]',
+    ),
+  ];
+  submitButtons.forEach((button) => (button.disabled = false));
+  let sending = false;
+  let attempt: { body: string; id: string } | undefined;
   const controls = [
     ...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
       'input:not([type=checkbox]):not([name=_gotcha]),select',
@@ -365,18 +392,14 @@ if (form) {
   function validate(control: HTMLInputElement | HTMLSelectElement) {
     control.setCustomValidity('');
     if (control === attendees) {
-      const max = format.value === 'Taller con mesas' ? 24 : 70;
-      attendees.max = String(max);
+      attendees.max =
+        format.value === format.dataset.tables
+          ? attendees.dataset.maxTables!
+          : attendees.dataset.maxAuditorium!;
+      const max = Number(attendees.max);
       if (Number(attendees.value) > max)
         attendees.setCustomValidity(
           `Para este formato, el máximo es de ${max} personas. Elige otro formato o consulta con Fran.`,
-        );
-    }
-    if (control === date && date.value) {
-      const weekday = new Date(`${date.value}T12:00:00`).getDay();
-      if (weekday === 0)
-        date.setCustomValidity(
-          'El horario habitual es de lunes a sábado. Elige otra fecha o consulta con Fran.',
         );
     }
     const valid = control.validity.valid;
@@ -411,8 +434,49 @@ if (form) {
     document.getElementById('privacy-error')!.textContent = '';
     privacy.removeAttribute('aria-invalid');
   });
+  const messageLinks = (data: FormData, includeEmail = false) => {
+    const fields = [
+      ['Evento', 'tipo'],
+      ['Fecha', 'fecha'],
+      ['Asistentes', 'asistentes'],
+      ['Formato', 'formato'],
+      ['Horario', 'horario'],
+      ['Nombre', 'nombre'],
+      ['Empresa', 'empresa'],
+      ['Correo', 'email'],
+      ['Teléfono', 'telefono'],
+      ['Detalles', 'detalles'],
+    ];
+    const lines = fields
+      .map(([label, key]) => (data.get(key) ? `${label}: ${data.get(key)}` : ''))
+      .filter(Boolean);
+    if (data.getAll('servicios').length)
+      lines.push(`Servicios: ${data.getAll('servicios').join(', ')}`);
+    if (data.get('marketing')) lines.push('Novedades y promociones: Sí, doy mi consentimiento.');
+    const message = `Hola, Fran. Me gustaría pedir presupuesto para un evento en Republikken.\n\n${lines.join('\n')}\n\nHe leído la política de privacidad y acepto que Republikken C.B. use mis datos para responder a mi solicitud.`;
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    if (includeEmail) {
+      const email = document.createElement('a');
+      email.className = 'button';
+      email.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Solicitud de presupuesto para Republikken')}&body=${encodeURIComponent(message.replaceAll('\n', '\r\n'))}`;
+      email.textContent = 'Abrir en mi aplicación de correo';
+      actions.append(email);
+    }
+    const whatsapp = document.createElement('a');
+    whatsapp.className = includeEmail ? 'button button-outline' : 'button';
+    whatsapp.href = `${form.dataset.whatsapp}${encodeURIComponent(message)}`;
+    whatsapp.target = '_blank';
+    whatsapp.rel = 'noopener noreferrer';
+    whatsapp.textContent = 'Revisar y enviar por WhatsApp';
+    whatsapp.dataset.track = 'whatsapp_click';
+    whatsapp.dataset.space = 'presupuesto';
+    actions.append(whatsapp);
+    return actions;
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending) return;
     status.hidden = true;
     if ((form.querySelector('[name="_gotcha"]') as HTMLInputElement).value) return;
     const validity = controls.map(validate);
@@ -427,77 +491,62 @@ if (form) {
       return;
     }
     const data = new FormData(form);
-    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-    const endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      const fields = [
-        ['Evento', 'tipo'],
-        ['Fecha', 'fecha'],
-        ['Asistentes', 'asistentes'],
-        ['Formato', 'formato'],
-        ['Horario', 'horario'],
-        ['Nombre', 'nombre'],
-        ['Empresa', 'empresa'],
-        ['Correo', 'email'],
-        ['Teléfono', 'telefono'],
-        ['Detalles', 'detalles'],
-      ];
-      const lines = fields
-        .map(([label, key]) => (data.get(key) ? `${label}: ${data.get(key)}` : ''))
-        .filter(Boolean);
-      if (data.getAll('servicios').length)
-        lines.push(`Servicios: ${data.getAll('servicios').join(', ')}`);
-      if (data.get('marketing')) lines.push('Novedades y promociones: Sí, doy mi consentimiento.');
-      const message = `Hola, Fran. Me gustaría pedir presupuesto para un evento en Republikken.\n\n${lines.join('\n')}\n\nHe leído la política de privacidad y acepto que Republikken C.B. use mis datos para responder a mi solicitud.`;
+    if ((e.submitter as HTMLButtonElement | null)?.value === 'whatsapp') {
       const intro = document.createElement('p');
       intro.textContent =
-        'Tu solicitud está preparada. Todavía no se ha enviado. Abre WhatsApp, revisa el mensaje y pulsa Enviar para que Fran lo reciba.';
-      const a = document.createElement('a');
-      a.className = 'button';
-      a.href = `https://wa.me/34652505948?text=${encodeURIComponent(message)}`;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = 'Revisar y enviar en WhatsApp';
-      a.dataset.track = 'whatsapp_click';
-      a.dataset.space = 'presupuesto';
-      status.replaceChildren(intro, a);
+        'Tu mensaje está preparado. Todavía no se ha enviado. Puedes revisarlo y enviarlo en WhatsApp.';
+      status.replaceChildren(intro, messageLinks(data));
       status.hidden = false;
       status.focus();
       track('quote_prepared', { channel: 'whatsapp' });
       return;
     }
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
+    const endpoint = form.dataset.endpoint!;
+    const usesGmail = endpoint === form.dataset.gmailEndpoint;
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    let body: FormData | URLSearchParams = data;
+    if (usesGmail) {
+      const params = new URLSearchParams();
+      for (const [field, value] of data) {
+        if (typeof value === 'string') params.append(field, value);
+      }
+      const serialized = params.toString();
+      if (attempt?.body !== serialized && crypto.randomUUID) {
+        attempt = { body: serialized, id: crypto.randomUUID() };
+      }
+      if (attempt) headers['Idempotency-Key'] = attempt.id;
+      body = params;
+    }
+    sending = true;
+    sendControls.forEach((control) => (control.disabled = true));
+    form.setAttribute('aria-busy', 'true');
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' },
+        body,
+        headers,
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error('Submission failed');
+      if (!response.ok || (usesGmail && (await response.json()).ok !== true)) {
+        throw new Error('Submission failed');
+      }
       status.textContent =
-        'Solicitud enviada. Fran revisará los detalles y se pondrá en contacto contigo en el correo o teléfono indicado. La fecha quedará confirmada cuando acordéis la reserva.';
-      track('quote_submit', { channel: 'form' });
+        'Solicitud enviada por correo. Fran revisará los detalles y se pondrá en contacto contigo en el correo o teléfono indicado.';
+      track('quote_submit', { channel: 'email' });
+      attempt = undefined;
       form.reset();
     } catch {
       const p = document.createElement('p');
       p.textContent =
-        'No hemos podido confirmar el envío. Conservamos tus datos en el formulario para que lo intentes de nuevo. También puedes contactar con Fran por WhatsApp o en el 652 505 948.';
-      const link = document.createElement('a');
-      link.href =
-        'https://wa.me/34652505948?text=Hola%2C%20Fran.%20Necesito%20ayuda%20para%20pedir%20presupuesto.';
-      link.textContent = 'Hablar con Fran';
-      link.className = 'text-link';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      status.replaceChildren(p, link);
+        'No hemos podido confirmar el envío. Tus datos siguen en el formulario. Puedes intentarlo de nuevo o enviar la solicitud por correo o WhatsApp.';
+      status.replaceChildren(p, messageLinks(data, true));
     } finally {
       clearTimeout(timeout);
-      button.disabled = false;
-      button.removeAttribute('aria-busy');
+      sending = false;
+      sendControls.forEach((control) => (control.disabled = false));
+      form.removeAttribute('aria-busy');
       status.hidden = false;
       status.focus();
     }

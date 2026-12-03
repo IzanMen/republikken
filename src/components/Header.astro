@@ -1,54 +1,120 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { spaceForPath, reserveUrl } from '../data/config';
+import { bookingTermsPath, miranda, reserveLink, spaces, spaceForPath } from '../data/config';
 const path = Astro.url.pathname;
 const currentSpace = spaceForPath(path);
-const links = [
-  ['/espacios', 'Los espacios'],
-  ['/como-funciona', 'Cómo funciona'],
-  ['/tarifas', 'Tarifas'],
-  ['/pases-bonos', 'Pases y bonos'],
-  ['/contacto', 'Contacto'],
+const bookingLink = reserveLink(currentSpace?.id);
+const sections = [
+  {
+    label: 'Espacios',
+    links: [
+      { href: '/espacios', label: 'Ver todos los espacios' },
+      ...spaces.map(({ slug, name }) => ({ href: slug, label: name })),
+      { href: '/reuniones-empresas', label: 'Reuniones y empresas' },
+      { href: miranda.slug, label: 'Sede Plaza Miranda' },
+    ],
+  },
+  {
+    label: 'Tarifas',
+    links: [
+      { href: '/tarifas', label: 'Ver tarifas' },
+      { href: '/pases-bonos', label: 'Pases y bonos' },
+      { href: '/presupuesto', label: 'Pedir presupuesto' },
+    ],
+  },
+  {
+    label: 'Ayuda',
+    links: [
+      { href: '/como-funciona', label: 'Cómo funciona' },
+      { href: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+      { href: bookingTermsPath, label: 'Condiciones de reserva y cancelación' },
+      { href: '/guias', label: 'Ideas y guías' },
+    ],
+  },
+  {
+    label: 'Nosotros',
+    links: [
+      { href: '/nuestra-historia', label: 'Nuestra historia' },
+      { href: '/profesionales-republikken', label: 'Comunidad profesional' },
+    ],
+  },
 ];
+const isCurrentSection = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="site-header">
   <div class="header-inner wrap">
     <Logo />
-    <nav class="desktop-nav" aria-label="Navegación principal">
-      {links.map(([href, label]) => (
-        <a href={href} aria-current={path === href ? 'page' : undefined}>
-          {label}
-        </a>
-      ))}
-    </nav>
-    <a class="button header-cta" href={reserveUrl(currentSpace?.id)}>
-      Reserva tu espacio <Icon name="diagonal" />
-    </a>
     <button
       class="menu-toggle"
+      type="button"
       aria-label="Abrir menú"
-      aria-controls="mobile-menu"
+      aria-controls="header-navigation"
       aria-expanded="false"
     >
-      <Icon name="menu" />
+      Menú <Icon name="menu" class="menu-open-icon" />
+      <Icon name="close" class="menu-close-icon" />
     </button>
+    <nav id="header-navigation" class="header-nav" aria-label="Navegación principal">
+      <ul class="header-nav-list">
+        {sections.map(({ label, links }) => (
+          <li>
+            <details name="header-section">
+              <summary
+                class:list={[
+                  'header-nav-item',
+                  { 'is-current-section': links.some(({ href }) => isCurrentSection(href)) },
+                ]}
+              >
+                {label}
+                <Icon name="chevron-down" />
+              </summary>
+              <ul class="header-subnav">
+                {links.map(({ href, label }) => (
+                  <li>
+                    <a
+                      href={href}
+                      aria-current={path === href ? 'page' : undefined}
+                      class:list={{ 'is-current-section': isCurrentSection(href) }}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
+        <li>
+          <a
+            class="header-nav-item"
+            href="/contacto"
+            aria-current={path === '/contacto' ? 'page' : undefined}
+          >
+            Contacto
+          </a>
+        </li>
+        <li class="header-mobile-action">
+          <a
+            class="button"
+            {...bookingLink}
+            aria-current={path === '/reservar' ? 'page' : undefined}
+          >
+            Reservar <Icon name="diagonal" />
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <a
+      class="button header-cta"
+      {...bookingLink}
+      aria-current={path === '/reservar' ? 'page' : undefined}
+    >
+      Reservar <Icon name="diagonal" />
+    </a>
   </div>
-  <nav id="mobile-menu" class="mobile-menu" aria-label="Navegación móvil" hidden>
-    {links.map(([href, label]) => (
-      <a href={href}>
-        {label}
-        <Icon />
-      </a>
-    ))}
-    <a href="/presupuesto">
-      Pedir presupuesto
-      <Icon />
-    </a>
-    <a href="/reservar">
-      Reservar un espacio
-      <Icon />
-    </a>
-  </nav>
+  <noscript>
+    <span class="header-no-js" hidden></span>
+  </noscript>
 </header>

@@ -1,12 +1,10 @@
 ---
-interface Props {
-  latitude: number;
-  longitude: number;
-  title: string;
-}
-
-const { latitude, longitude, title } = Astro.props;
-const src = `https://maps.google.com/maps?q=${latitude},${longitude}&z=16&output=embed`;
+type Props = { title: string } & (
+  | { latitude: number; longitude: number; query?: never }
+  | { query: string; latitude?: never; longitude?: never }
+);
+const { latitude, longitude, title, query } = Astro.props;
+const src = `https://maps.google.com/maps?q=${encodeURIComponent(query ?? `${latitude},${longitude}`)}&z=16&output=embed`;
 ---
 
 <div class="map-embed" data-map-embed data-map-src={src} data-map-title={title}>

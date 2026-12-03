@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { resolveCopy } from './copy';
-import { faqSchema } from './config';
+import { eventCapacity, faqSchema, fitnessCapacity } from './config';
 
 const schema = z.object({
   slug: z.string(),
@@ -35,11 +35,11 @@ export const landings = schema.array().parse(
       uses: [
         {
           title: 'Recibir a tus clientes',
-          text: 'Abogacía, asesoría, arquitectura o gestión inmobiliaria. Un entorno profesional para reunirte con tus clientes en el centro de Maó.',
+          text: 'Ideal para recibir a tus clientes: psicología, coaching, orientación, terapias de bienestar, belleza, asesoría…',
         },
         {
           title: 'Acompañar a otras personas',
-          text: 'Coaching, orientación, asesoría de imagen y bienestar sin actividad sanitaria. Un despacho para tus sesiones individuales.',
+          text: 'Un despacho privado para tus sesiones individuales, con tiempo para preparar cada cita y atender con calma.',
         },
         {
           title: 'Trabajar cuando lo necesitas',
@@ -60,7 +60,7 @@ export const landings = schema.array().parse(
         {
           question: '¿Puedo alquilar una consulta por horas?',
           answer:
-            'Puedes realizar coaching, orientación o servicios de belleza y bienestar que no requieran autorización sanitaria. No se permiten consultas clínicas, fisioterapia ni tratamientos con aparatología médica.',
+            'Sí. Puedes reservar un despacho privado por horas para recibir a tus clientes, por ejemplo, en sesiones de coaching, orientación, bienestar, belleza o asesoría.',
         },
         {
           question: '¿Puedo reservar una oficina por un día?',
@@ -91,11 +91,11 @@ export const landings = schema.array().parse(
         },
         {
           title: 'Cursos y formaciones',
-          text: 'Hasta 24 personas con mesas para trabajar. También admitimos cursos y formación sanitaria. Proyector, pantalla, altavoz y wifi para acompañar tu contenido.',
+          text: `Hasta ${eventCapacity.tables} personas con mesas para trabajar. Proyector, pantalla, altavoz y wifi para acompañar tu contenido.`,
         },
         {
           title: 'Encuentros profesionales',
-          text: 'Hasta 70 personas en formato auditorio para charlas, jornadas, presentaciones de libros y encuentros de asociaciones.',
+          text: `Hasta ${eventCapacity.auditorium} personas en formato auditorio para charlas, jornadas, presentaciones de libros y encuentros de asociaciones.`,
         },
       ],
       faqs: [
@@ -120,9 +120,8 @@ export const landings = schema.array().parse(
             'Sí. La sala contigua puede servir para recepción o demostraciones, y un despacho puede funcionar como sala auxiliar. Sujeto a disponibilidad y presupuesto.',
         },
         {
-          question: '¿Se puede impartir formación sanitaria?',
-          answer:
-            'Sí. La sala de eventos admite cursos, talleres y formación sanitaria. Esta excepción se aplica a la formación en la sala de eventos; los despachos no admiten consultas ni actividades sanitarias.',
+          question: '¿Se puede impartir un taller práctico?',
+          answer: `Sí. La sala admite hasta ${eventCapacity.tables} personas con mesas. Si necesitas apoyo o espacio de demostración, podemos valorar la sala contigua.`,
         },
       ],
       related: '/reuniones-empresas',
@@ -132,15 +131,13 @@ export const landings = schema.array().parse(
       slug: 'reuniones-empresas',
       space: 'eventos',
       title: 'Alquiler de sala de reuniones en Maó | Republikken',
-      description:
-        'Sala de reuniones y juntas en Maó para grupos de 4 a 24 personas. Desde {{precio_eventos}} €/h + IVA, con proyector y wifi. Consulta disponibilidad.',
+      description: `Sala de reuniones en Maó: hasta ${eventCapacity.tables} personas con mesas o ${eventCapacity.auditorium} en auditorio. Desde {{precio_eventos}} €/h + IVA, con proyector y wifi. Consulta disponibilidad.`,
       heading: 'ALQUILER DE SALA DE REUNIONES',
       accent: 'EN MAÓ.',
       intro:
         'Un lugar para juntar al equipo, recibir a un cliente o celebrar una junta de propietarios. Con tiempo para hablar.',
       sectionTitle: 'Una sala de reuniones para empresas y equipos.',
-      sectionIntro:
-        'La sala de eventos se adapta a reuniones de 4 a 24 personas con mesas. Cuéntanos cuántos venís y qué vais a trabajar.',
+      sectionIntro: `La sala admite hasta ${eventCapacity.tables} personas con mesas o ${eventCapacity.auditorium} en auditorio. Cuéntanos cuántos venís y qué vais a trabajar.`,
       uses: [
         {
           title: 'Equipos y proyectos',
@@ -158,8 +155,7 @@ export const landings = schema.array().parse(
       faqs: [
         {
           question: '¿Puedo celebrar una junta de propietarios?',
-          answer:
-            'Sí. La sala admite reuniones y juntas de hasta 24 personas con mesas. Si la comunidad es más numerosa, podemos valorar el formato auditorio, hasta 70 asistentes.',
+          answer: `Sí. La sala admite reuniones y juntas de hasta ${eventCapacity.tables} personas con mesas o ${eventCapacity.auditorium} en formato auditorio.`,
         },
         {
           question: '¿Cuál es el precio de la sala de reuniones por horas?',
@@ -168,8 +164,7 @@ export const landings = schema.array().parse(
         },
         {
           question: '¿Es una sala diferente a la de eventos?',
-          answer:
-            'Es el mismo espacio físico de 85 m², preparado para tu reunión. En esta modalidad priorizamos el trabajo en torno a mesas y los grupos de 4 a 24 personas.',
+          answer: `Es la misma sala de 85 m². Puedes organizar tu reunión con mesas para hasta ${eventCapacity.tables} personas o en auditorio para hasta ${eventCapacity.auditorium}.`,
         },
         {
           question: '¿Puedo pedir una factura o una propuesta para mi empresa?',
@@ -184,8 +179,7 @@ export const landings = schema.array().parse(
       slug: 'entrenadores-fitness',
       space: 'fitness',
       title: 'Sala de yoga, pilates y fitness en Maó | Republikken',
-      description:
-        'Sala privada de yoga, pilates y entrenamiento en Maó por {{precio_fitness}} €/h + IVA. Material incluido y uso exclusivo. Consulta tus horas.',
+      description: `Sala privada de yoga, pilates y fitness en Maó, hasta ${fitnessCapacity} personas y material incluido. {{precio_fitness}} €/h + IVA. Consulta disponibilidad.`,
       heading: 'SALA DE YOGA, PILATES Y FITNESS',
       accent: 'EN MAÓ.',
       intro: 'Céntrate en tus alumnos y tus clientes. El espacio y el material ya están aquí.',
@@ -211,6 +205,10 @@ export const landings = schema.array().parse(
           question: '¿Cuánto cuesta alquilar la sala de yoga, pilates y fitness?',
           answer:
             '{{precio_fitness}} €/hora + IVA, con todo incluido: uso privado de la sala, material, limpieza, suministros y climatización. Para uso recurrente, consulta los descuentos por volumen.',
+        },
+        {
+          question: '¿Cuántas personas caben en la sala?',
+          answer: `El aforo máximo de la sala de yoga, pilates y fitness es de ${fitnessCapacity} personas.`,
         },
         {
           question: '¿Qué material de entrenamiento hay?',

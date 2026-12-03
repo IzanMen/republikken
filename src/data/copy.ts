@@ -43,7 +43,7 @@ export const homeCopy = homeSchema.parse(
     communityTitle: ['Trabaja con privacidad.', 'Conecta con otros profesionales.'],
     communityBody: [
       'Aquí conviven profesionales que reciben clientes, cuidan de otras personas, enseñan y crean. Proyectos distintos, una misma manera de entender el espacio.',
-      'Un coworking en Maó para trabajar con privacidad y formar parte de algo. Especialmente pensado para profesionales de la salud, la belleza, el bienestar y el deporte, junto a quienes asesoran y acompañan a sus clientes.',
+      'Un coworking en Maó para trabajar con privacidad y formar parte de algo. Especialmente pensado para profesionales de la belleza, el bienestar y el deporte, junto a quienes asesoran y acompañan a sus clientes.',
     ],
   }),
 );

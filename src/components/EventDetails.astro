@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { eventCapacity, site } from '../data/config';
+import catering from '../assets/images/catering-eventos-republikken-mao.webp';
+
+const packages = [
+  {
+    name: 'Presentación de producto',
+    detail:
+      'Sala en auditorio, proyección y sonido. Podemos añadir un montaje para demostraciones y un aperitivo para los invitados.',
+  },
+  {
+    name: 'Formación de equipo',
+    detail:
+      'Sala con mesas, proyector y wifi para trabajar durante la sesión. Puedes sumar un coffee break o una sala auxiliar.',
+  },
+  {
+    name: 'Jornada de empresa',
+    detail:
+      'Sala con el montaje acordado, recepción de asistentes y opción de catering para una comida completa.',
+  },
+];
+---
+
+<section class="section wrap" aria-labelledby="event-specs">
+  <div class="section-heading">
+    <h2 id="event-specs">Ficha técnica de la sala de eventos.</h2>
+    <p>{site.address}, Maó.</p>
+  </div>
+  <dl class="event-specs">
+    <div>
+      <dt>Superficie</dt>
+      <dd>85 m²</dd>
+    </div>
+    <div>
+      <dt>Formato auditorio</dt>
+      <dd>Hasta {eventCapacity.auditorium} personas</dd>
+    </div>
+    <div>
+      <dt>Formato con mesas</dt>
+      <dd>Hasta {eventCapacity.tables} personas</dd>
+    </div>
+    <div>
+      <dt>Equipamiento</dt>
+      <dd>Proyector, pantalla, altavoz y wifi</dd>
+    </div>
+    <div>
+      <dt>Ambiente</dt>
+      <dd>Iluminación interior y climatización</dd>
+    </div>
+    <div>
+      <dt>Espacios auxiliares</dt>
+      <dd>Sala contigua y despacho, bajo presupuesto</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="wrap event-catering" aria-labelledby="event-catering-title">
+  <div>
+    <h2 id="event-catering-title">Catering para cada momento del evento.</h2>
+    <p>
+      Ofrecemos catering propio. Puedes pedir un coffee break entre sesiones, un aperitivo tras una
+      presentación o una comida completa.
+    </p>
+    <p>
+      Cuéntanos cuántas personas asistirán, a qué hora quieres servirlo y qué necesidades
+      alimentarias debemos tener en cuenta.
+    </p>
+  </div>
+  <Image
+    src={catering}
+    alt="Mesa con bandejas de aperitivos servidos en un evento en Republikken Maó"
+    width={720}
+    height={460}
+    widths={[440, 720, 1050]}
+    sizes="(max-width: 700px) 90vw, 45vw"
+    format="webp"
+    quality={80}
+    loading="lazy"
+  />
+</section>
+
+<section class="section wrap" aria-labelledby="event-packages">
+  <div class="section-heading">
+    <h2 id="event-packages">Paquetes para empresas a medida.</h2>
+    <p>
+      Combina sala, montaje y servicios según el formato. Presupuestamos cada propuesta según la
+      duración, el número de asistentes y los extras.
+    </p>
+  </div>
+  <div class="use-grid">
+    {packages.map((item) => (
+      <article class="use-item">
+        <h3>{item.name}</h3>
+        <p>{item.detail}</p>
+      </article>
+    ))}
+  </div>
+  <a href="/presupuesto" class="button package-quote">
+    Pide una propuesta para tu empresa <Icon name="diagonal" />
+  </a>
+</section>
+
+<style>
+  .event-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin: 0;
+  }
+  .event-specs > div {
+    padding: 18px 22px;
+    background: var(--cream);
+  }
+  .event-specs dt {
+    color: var(--olive);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .event-specs dd {
+    margin: 5px 0 0;
+  }
+  .event-catering {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(24px, 6vw, 85px);
+  }
+  .event-catering p {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .event-catering img {
+    width: 100%;
+    height: auto;
+  }
+  .package-quote {
+    margin-top: 24px;
+  }
+  @media (max-width: 700px) {
+    .event-catering {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

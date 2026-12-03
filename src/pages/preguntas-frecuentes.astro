@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import EditorialHero from '../components/EditorialHero.astro';
-import { commonFAQ } from '../data/config';
+import { bookingTermsPath, commonFAQ } from '../data/config';
 import { landings } from '../data/landings';
 import meeting from '../assets/images/sala-reuniones-republikken-mao.webp';
 const sections = [
@@ -31,6 +31,9 @@ const faqs = sections.flatMap((s) => s.items);
       <p>
         Precios, espacios, actividades y reservas. Estas son las preguntas que conviene resolver
         antes de elegir tus horas.
+      </p>
+      <p>
+        <a href={bookingTermsPath}>Condiciones de reserva y cancelación</a>
       </p>
     </EditorialHero>
   </div>

@@ -36,6 +36,11 @@ for (const file of pages) {
       .replace(/index\.html$/, '')
       .replace(/\/$/, '');
   const fail = (m) => errors.push(`${route || '/'}: ${m}`);
+  if (route === '/sobre-nosotros') {
+    const refresh = doc.querySelector('meta[http-equiv=refresh]')?.content;
+    if (!refresh?.includes('/nuestra-historia')) fail('missing history redirect');
+    continue;
+  }
   const title = doc.title;
   const description = doc.querySelector('meta[name=description]')?.content;
   if (!title || title.length > 60) fail(`title missing/long (${title.length})`);
@@ -48,7 +53,6 @@ for (const file of pages) {
   if (doc.querySelectorAll('h1').length !== 1) fail('must have exactly one H1');
   if (doc.documentElement.lang !== 'es') fail('wrong language');
   if (!doc.querySelector('main#contenido')) fail('main landmark/skip target missing');
-  if (doc.querySelector('a[href="/espacios/plaza-miranda"]')) fail('hidden location link leaked');
   if (/\{\{precio_/.test(html)) fail('unresolved price token');
   if (!doc.querySelector('link[rel=canonical]')?.href.startsWith('https://www.republikkenmao.com/'))
     fail('invalid canonical');
@@ -111,12 +115,20 @@ for (const file of pages) {
   const business = graph.find((x) => x['@type'] === 'LocalBusiness');
   if (business?.telephone !== '+34652505948' || business?.address?.postalCode !== '07703')
     fail('NAP mismatch');
+  const miranda = graph.find((x) => x.address?.streetAddress === 'Plaza Miranda, 14');
+  if (miranda?.['@type'] !== 'LocalBusiness' || !miranda.url.endsWith('/plaza-miranda'))
+    fail('missing Plaza Miranda LocalBusiness');
+  for (const location of [business, miranda]) {
+    const hours = location?.openingHoursSpecification?.[0];
+    if (hours?.dayOfWeek?.length !== 7 || hours.opens !== '08:00' || hours.closes !== '22:00')
+      fail('incorrect opening hours');
+  }
   const faq = graph.find((x) => x['@type'] === 'FAQPage');
   if (faq)
     for (const q of faq.mainEntity) {
       if (
         !doc.body.textContent.includes(q.name) ||
-        !doc.body.textContent.includes(q.acceptedAnswer.text)
+        !doc.body.textContent.replace(/\s+/g, ' ').includes(q.acceptedAnswer.text)
       )
         fail('FAQ schema differs from visible text');
     }
@@ -128,7 +140,7 @@ for (const file of pages) {
     )
       fail('invalid offer or VAT');
   }
-  if (doc.querySelectorAll('details').length && !faq) fail('FAQ without schema');
+  if (doc.querySelector('.faq-list details') && !faq) fail('FAQ without schema');
   results.push({
     route: route || '/',
     title,
@@ -139,11 +151,13 @@ for (const file of pages) {
   });
 }
 const sitemap = await readFile('dist/sitemap-0.xml', 'utf8');
-if (/plaza.miranda/i.test(sitemap)) errors.push('hidden location in sitemap');
-for (const file of files.filter((f) => /\.(js|json|xml)$/.test(f))) {
-  if (/plaza.miranda/i.test(await readFile(file, 'utf8')))
-    errors.push(`hidden location in public bundle ${file}`);
-}
+const redirects = await readFile('dist/_redirects', 'utf8');
+for (const source of ['/sobre-nosotros', '/sobre-nosotros/'])
+  if (!redirects.split('\n').includes(`${source} /nuestra-historia 301`))
+    errors.push(`missing HTTP redirect for ${source}`);
+if (/\/sobre-nosotros[</]/.test(sitemap)) errors.push('redirect in sitemap');
+for (const route of ['/plaza-miranda', '/nuestra-historia', '/condiciones-reserva-cancelacion'])
+  if (!sitemap.includes(`${route}</loc>`)) errors.push(`missing sitemap route ${route}`);
 for (const expected of [
   '/profesionales',
   '/eventos-formaciones',
@@ -155,14 +169,16 @@ for (const expected of [
   '/tarifas',
   '/pases-bonos',
   '/profesionales-republikken',
+  '/plaza-miranda',
+  '/nuestra-historia',
+  '/condiciones-reserva-cancelacion',
 ])
   if (!results.find((p) => p.route === expected)) errors.push(`missing expected route ${expected}`);
 const report = {
   checkedAt: new Date().toISOString(),
   pages: results,
   errors,
-  scope:
-    'Local HTML, assets, links, SEO lengths, JSON-LD shape/content, hidden location. Not an external Google Rich Results certification.',
+  scope: 'Local HTML, assets, links, SEO lengths, redirects and JSON-LD shape/content.',
 };
 await writeFile('reports/structure.json', JSON.stringify(report, null, 2));
 console.log(`${pages.length} pages checked; ${errors.length} error(s).`);
