@@ -3,9 +3,9 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import CTA from '../../components/CTA.astro';
 import EditorialHero from '../../components/EditorialHero.astro';
-import office from '../../assets/images/despacho-privado-mao.jpg';
-import meeting from '../../assets/images/sala-reuniones-republikken-mao.webp';
-import event from '../../assets/images/evento-profesional-republikken-mao-anonimizado.png';
+import office from '../../assets/images/zona-comun-republikken-mao.webp';
+import meeting from '../../assets/images/sala-eventos-proyector-republikken-mao.webp';
+import event from '../../assets/images/evento-profesional-republikken-mao-anonimizado.webp';
 export async function getStaticPaths() {
   const guides = await getCollection('guias');
   return guides.map((guide) => ({ params: { id: guide.id }, props: { guide } }));
@@ -15,11 +15,11 @@ const { Content } = await render(guide);
 const guideMedia = {
   'despacho-por-horas-o-local': {
     src: office,
-    alt: 'Despacho privado por horas de Republikken en Maó',
+    alt: 'Zona común de trabajo de Republikken en Maó, con impresora, escritorio y sofá',
   },
   'organizar-curso-formacion-mao': {
     src: meeting,
-    alt: 'Sala de reuniones preparada para un curso o formación en Republikken Maó',
+    alt: 'Sala de eventos de Republikken Maó preparada para un curso, con mesas, proyector y pantallas',
   },
   'presentacion-producto-mao': {
     src: event,

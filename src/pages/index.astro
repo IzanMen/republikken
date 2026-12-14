@@ -9,8 +9,8 @@ import Host from '../components/Host.astro';
 import MapEmbed from '../components/MapEmbed.astro';
 import CTA from '../components/CTA.astro';
 import FAQ from '../components/FAQ.astro';
-import office from '../assets/images/despacho-privado-mao.jpg';
-import common from '../assets/images/zonas-comunes-republikken.jpg';
+import office from '../assets/images/sala-eventos-mesas-republikken-mao.webp';
+import common from '../assets/images/zona-comun-office-republikken-mao.webp';
 import { commonFAQ, miranda, site, spaceById, whatsapp } from '../data/config';
 import { homeCopy } from '../data/copy';
 import SocialProof from '../components/SocialProof.astro';
@@ -48,7 +48,7 @@ const faqs = commonFAQ.slice(0, 3);
       <div class="hero-photo">
         <Image
           src={office}
-          alt="Despacho privado de Republikken Maó, con mesa de madera, sillas y luz natural"
+          alt="Sala de Republikken Maó con mesas largas de madera, sillas y pantallas, lista para trabajar"
           width={1100}
           height={650}
           widths={[480, 768, 1100, 1600]}
@@ -141,7 +141,7 @@ const faqs = commonFAQ.slice(0, 3);
     <div class="community-image">
       <Image
         src={common}
-        alt="Mesa de madera y plantas en las zonas comunes de Republikken Maó"
+        alt="Zona común de Republikken Maó con el nombre de Republikken en musgo, office y material compartido"
         width={650}
         height={700}
         widths={[400, 650, 1000]}

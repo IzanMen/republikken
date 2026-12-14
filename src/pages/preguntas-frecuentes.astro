@@ -5,7 +5,7 @@ import CTA from '../components/CTA.astro';
 import EditorialHero from '../components/EditorialHero.astro';
 import { bookingTermsPath, commonFAQ } from '../data/config';
 import { landings } from '../data/landings';
-import meeting from '../assets/images/sala-reuniones-republikken-mao.webp';
+import meeting from '../assets/images/rotulo-coworking-republikken-mao.webp';
 const sections = [
   { title: 'Reservas y condiciones.', items: commonFAQ },
   { title: 'Tu despacho.', items: landings[0].faqs },
@@ -24,7 +24,7 @@ const faqs = sections.flatMap((s) => s.items);
   <div class="wrap">
     <EditorialHero
       src={meeting}
-      alt="Sala de reuniones de Republikken Maó preparada para trabajar en equipo"
+      alt="Rótulo iluminado de Republikken Coworking sobre el jardín vertical de la entrada"
       caption="Las dudas claras antes de reservar."
     >
       <h1>Preguntas frecuentes sobre espacios y reservas.</h1>

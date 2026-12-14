@@ -18,11 +18,11 @@ import {
   commonFAQ,
 } from '../data/config';
 import office from '../assets/images/despacho-privado-mao.jpg';
-import event from '../assets/images/evento-profesional-republikken-mao-anonimizado.png';
-import meeting from '../assets/images/evento-formacion-republikken-mao-anonimizado.png';
+import event from '../assets/images/evento-profesional-republikken-mao-anonimizado.webp';
+import meeting from '../assets/images/sala-eventos-proyector-republikken-mao.webp';
 import fitness from '../assets/images/entrenamiento-personal-republikken-mao.webp';
-import fitnessRoom from '../assets/images/sala-yoga-fitness-republikken-mao.webp';
-import fitnessClass from '../assets/images/clase-yoga-republikken-mao.webp';
+import fitnessRoom from '../assets/images/sala-yoga-pilates-fitness-material-republikken-mao.webp';
+import fitnessClass from '../assets/images/material-fitness-republikken-mao.webp';
 export function getStaticPaths() {
   return landings.map((landing) => ({ params: { landing: landing.slug }, props: { landing } }));
 }
@@ -50,7 +50,7 @@ const landingMedia = {
   },
   'reuniones-empresas': {
     src: meeting,
-    alt: 'Sala de eventos de Republikken Maó con mesas y pantalla de proyección',
+    alt: 'Sala de eventos de Republikken Maó con mesas de trabajo, proyector y pantallas',
   },
   'entrenadores-fitness': {
     src: fitness,
@@ -188,7 +188,7 @@ const schema = [
         </div>
         <Image
           src={fitnessRoom}
-          alt="Sala de yoga, pilates y fitness de Republikken con suelo de madera y espejos"
+          alt="Sala de yoga, pilates y fitness de Republikken con espejo, suelo de madera y estanterías de material"
           width={900}
           height={650}
           widths={[480, 900]}
@@ -199,7 +199,7 @@ const schema = [
         />
         <Image
           src={fitnessClass}
-          alt="Clase de yoga en la sala de yoga, pilates y fitness de Republikken"
+          alt="Material de la sala de yoga, pilates y fitness: esterillas, fitballs, mancuernas y kettlebells"
           width={650}
           height={900}
           widths={[420, 650]}
